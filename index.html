@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2f4b7c">
+<meta name="theme-color" content="#dcebf8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="醫療紀錄">
@@ -12,25 +12,25 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f4ef,#14161b);--card:light-dark(#fff,#1e2128);--ink:light-dark(#1d2129,#eceae6);--mute:light-dark(#5d6470,#a3a9b3);--line:light-dark(#e3ddd3,#2f333c);--main:light-dark(#2f4b7c,#8fb0e8);--acc:light-dark(#d9512c,#ff8a63);--soft:light-dark(#e9eef7,#232c3d)}
+:root{color-scheme:light;--bg:#fbf8f3;--card:#ffffff;--ink:#2b2f36;--mute:#6b717c;--line:#ece4d8;--main:#3d6fb6;--acc:#e0694a;--soft:#eaf2fb;--hd:#dcebf8}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{line-height:1.2;margin:0}
 button,input,select{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
-button.pri{background:var(--main);color:var(--bg);border-color:var(--main);font-weight:700}
+button.pri{background:var(--main);color:#fff;border-color:var(--main);font-weight:700}
 input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .muted{color:var(--mute);font-size:15px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
-header{background:var(--main);color:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 0 0}
+header{background:var(--hd);color:var(--ink);padding:calc(16px + env(safe-area-inset-top)) 0 0}
 header h1{font-size:30px}
-#upd{font-size:15px;opacity:.9;margin:4px 0 12px}
-header button.pri{background:var(--bg);color:var(--main);border-color:var(--bg)}
+#upd{font-size:15px;color:var(--mute);margin:4px 0 12px}
+
 nav{display:flex;gap:4px}
-nav button{background:transparent;border:0;color:inherit;border-radius:10px 10px 0 0;opacity:.8}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+nav button{background:transparent;border:0;color:var(--mute);border-radius:10px 10px 0 0}
+nav button[aria-selected=true]{background:var(--bg);color:var(--main);font-weight:700}
 main{padding:16px 0 48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .date{font-weight:700;color:var(--main);font-size:15px}
