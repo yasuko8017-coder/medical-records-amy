@@ -31,12 +31,14 @@ header h1{font-size:30px}
 nav{display:flex;gap:4px}
 nav button{background:transparent;border:0;color:var(--mute);border-radius:10px 10px 0 0}
 nav button[aria-selected=true]{background:var(--bg);color:var(--main);font-weight:700}
-main{padding:16px 0 48px}
+main.wrap{padding-top:16px;padding-bottom:48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .date{font-weight:700;color:var(--main);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:15px}
 .chip.out{outline:2px solid var(--acc)}
+.md p{margin:8px 0 0}.md ul,.md ol{margin:6px 0 0;padding-inline-start:1.4em}.md h4{margin:10px 0 0;font-size:17px}.md a{color:var(--main)}
+.notice{background:#fdf0ea;border:1px solid #f4d3c6;border-radius:14px;padding:14px 16px;margin-bottom:14px}.notice h2{font-size:19px;color:#b44a2c}
 .next{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:15px}.next p{white-space:pre-wrap;margin:2px 0 0}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
 .qa{border-top:1px solid var(--line);padding:12px 0}.qa .a{white-space:pre-wrap;margin-top:6px}
@@ -212,6 +214,28 @@ $('forget').onclick = async () => {
   location.reload();
 };
 
+/* ---------- tiny Markdown (escape first, then format) ---------- */
+function md(src){
+  const inline = t => t
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*\w])\*(?![\s*])(.+?)\*(?!\*)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = []; let list = null, para = [];
+  const flushP = () => { if (para.length) { out.push('<p>' + para.map(inline).join('<br>') + '</p>'); para = []; } };
+  const flushL = () => { if (list) { out.push(`<${list.t}>` + list.items.map(i => '<li>' + inline(i) + '</li>').join('') + `</${list.t}>`); list = null; } };
+  for (const raw of esc(src || '').split(/\r?\n/)) {
+    const line = raw.trimEnd(); let m;
+    if (!line.trim()) { flushP(); flushL(); continue; }
+    if ((m = line.match(/^\s*#{1,3}\s+(.*)$/))) { flushP(); flushL(); out.push('<h4>' + inline(m[1]) + '</h4>'); continue; }
+    if ((m = line.match(/^\s*[-*•]\s+(.*)$/)) || (m = line.match(/^\s*(\d+)[.)、]\s+(.*)$/))) {
+      const t = m.length === 3 ? 'ol' : 'ul', text = m[m.length - 1];
+      flushP(); if (list && list.t !== t) flushL(); if (!list) list = { t, items: [] }; list.items.push(text); continue;
+    }
+    flushL(); para.push(line.trim());
+  }
+  flushP(); flushL(); return out.join('');
+}
+
 /* ---------- render ---------- */
 const sortedVisits = () => [...(data?.visits || [])].sort((a,b) => (b.date||'').localeCompare(a.date||''));
 function outOfRange(m){
@@ -223,24 +247,25 @@ function render(){
   const d = new Date(data.updated);
   $('upd').textContent = '最後更新：' + d.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
   const L = sortedVisits();
-  $('v-list').innerHTML = L.length ? L.map(v => `
+  const nt = data.notice?.text ? `<div class="notice"><h2>近期注意事項</h2><div class="md">${md(data.notice.text)}</div>${data.notice.updated ? `<div class="muted" style="margin-top:6px">更新於 ${esc(data.notice.updated)}</div>` : ''}</div>` : '';
+  $('v-list').innerHTML = nt + (L.length ? L.map(v => `
     <div class="card">
       <div class="date">${esc([v.date, v.time].filter(Boolean).join(' '))}</div>
       <h2 style="font-size:20px;margin-top:2px">${esc(v.title || '檢查')}</h2>
       ${v.place ? `<div class="muted">${esc(v.place)}</div>` : ''}
       ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
-      ${v.notes ? `<p style="white-space:pre-wrap;margin:10px 0 0">${esc(v.notes)}</p>` : ''}
-      ${v.next ? `<div class="next"><b>下次要問醫生</b><p>${esc(v.next)}</p></div>` : ''}
+      ${v.notes ? `<div class="md">${md(v.notes)}</div>` : ''}
+      ${v.next ? `<div class="next md"><b>下次要問醫生</b>${md(v.next)}</div>` : ''}
       ${(v.files||[]).some(f => f.kind !== 'audio') ? `<div class="thumbs">${v.files.filter(f => f.kind !== 'audio').map(f => `<button data-v="${esc(v.id)}" data-f="${esc(f.id)}" aria-label="看${esc(f.name)}">${f.thumb && /^data:image\//.test(f.thumb) ? `<img src="${esc(f.thumb)}" alt="">` : `<span class="muted">${f.kind==='pdf'?'PDF':'照片'}</span>`}</button>`).join('')}</div>` : ''}
       ${(v.files||[]).filter(f => f.kind === 'audio').map(f => /^https:\/\//.test(f.open) ? `<div><a class="aud" href="${esc(f.open)}" target="_blank" rel="noopener">▶ 播放錄音：${esc(f.name)}</a> <span class="muted">（需要網路）</span></div>` : '').join('')}
-    </div>`).join('') : '<div class="card">還沒有任何紀錄。</div>';
+    </div>`).join('') : '<div class="card">還沒有任何紀錄。</div>');
   document.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => openViewer(b.dataset.v, b.dataset.f));
   outOfRangeNote();
   fillSel(); if (view === 'trend') drawTrend();
 }
 function outOfRangeNote(){
   const any = (data.visits||[]).some(v => (v.metrics||[]).some(outOfRange));
-  if (any && !$('v-list').querySelector('.legend')) $('v-list').insertAdjacentHTML('afterbegin', '<p class="muted legend">紅框的數值超出報告上的參考範圍。</p>');
+  if (any && !$('v-list').querySelector('.legend')) { const h = '<p class="muted legend">紅框的數值超出報告上的參考範圍。</p>', n = $('v-list').querySelector('.notice'); n ? n.insertAdjacentHTML('afterend', h) : $('v-list').insertAdjacentHTML('afterbegin', h); }
 }
 
 /* ---------- viewer ---------- */
@@ -316,7 +341,7 @@ $('askBtn').onclick = async () => {
   box.querySelector('.qq').textContent = q; $('ans').prepend(box);
   const a = box.querySelector('.a'); $('askBtn').disabled = true;
   try {
-    const records = (data.visits || []).map(v => ({ 日期: v.date, 時間: v.time, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 下次要問: v.next || undefined, 給家人的說明: v.family || undefined }));
+    const records = [...(data.notice?.text ? [{ 近期注意事項: data.notice.text }] : []), ...(data.visits || []).map(v => ({ 日期: v.date, 時間: v.time, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 下次要問: v.next || undefined, 給家人的說明: v.family || undefined }))];
     const r = await fetch(c.url.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token }, body: JSON.stringify({ question: q, asker: $('asker').value.trim(), records }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) { a.className = 'a'; a.textContent = j.answer; $('q').value = ''; $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`; }
