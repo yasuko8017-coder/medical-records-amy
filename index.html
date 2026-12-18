@@ -224,7 +224,7 @@ function render(){
   const L = sortedVisits();
   $('v-list').innerHTML = L.length ? L.map(v => `
     <div class="card">
-      <div class="date">${esc(v.date)}</div>
+      <div class="date">${esc([v.date, v.time].filter(Boolean).join(' '))}</div>
       <h2 style="font-size:20px;margin-top:2px">${esc(v.title || '檢查')}</h2>
       ${v.place ? `<div class="muted">${esc(v.place)}</div>` : ''}
       ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
@@ -314,7 +314,7 @@ $('askBtn').onclick = async () => {
   box.querySelector('.qq').textContent = q; $('ans').prepend(box);
   const a = box.querySelector('.a'); $('askBtn').disabled = true;
   try {
-    const records = (data.visits || []).map(v => ({ 日期: v.date, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 給家人的說明: v.family || undefined }));
+    const records = (data.visits || []).map(v => ({ 日期: v.date, 時間: v.time, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 給家人的說明: v.family || undefined }));
     const r = await fetch(c.url.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token }, body: JSON.stringify({ question: q, asker: $('asker').value.trim(), records }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) { a.className = 'a'; a.textContent = j.answer; $('q').value = ''; $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`; }
