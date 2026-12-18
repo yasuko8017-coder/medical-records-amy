@@ -38,6 +38,7 @@ main{padding:16px 0 48px}
 .chip{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:15px}
 .chip.out{outline:2px solid var(--acc)}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.qa{border-top:1px solid var(--line);padding:12px 0}.qa .a{white-space:pre-wrap;margin-top:6px}
 .thumbs button{flex:none;padding:0;width:96px;height:120px;overflow:hidden;background:var(--soft)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .aud{display:inline-block;margin-top:8px;color:var(--main);font-weight:700}
@@ -59,7 +60,7 @@ svg text{fill:var(--mute);font-size:12px}
 
 <section id="lock" class="lock" hidden>
   <h1 style="font-size:28px">醫療紀錄</h1>
-  <p class="muted">第一次使用，請輸入家人給你的密碼。輸入一次後，這支手機就會記住。</p>
+  <p class="muted">請輸入密碼。為了保護資料，每次打開都要輸入。</p>
   <form id="pwForm"><input id="pw" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
   <div class="row" style="margin-top:12px"><button class="pri" style="flex:1">打開</button></div></form>
   <p id="pwMsg" class="muted" role="status"></p>
@@ -69,7 +70,7 @@ svg text{fill:var(--mute);font-size:12px}
 <header><div class="wrap">
   <div class="row"><h1>醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh">更新</button></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="trend">趨勢</button><button role="tab" data-v="set">設定</button></nav>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="trend">趨勢</button><button role="tab" data-v="ask">問問題</button><button role="tab" data-v="set">設定</button></nav>
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
@@ -77,6 +78,14 @@ svg text{fill:var(--mute);font-size:12px}
   <section id="v-trend" hidden>
     <select id="mSel" aria-label="選擇項目" style="margin-top:4px"></select>
     <div class="card" style="margin-top:12px"><svg id="chart" width="100%" height="240" role="img" aria-label="趨勢圖"></svg><div id="mTable"></div></div>
+  </section>
+  <section id="v-ask" hidden>
+    <p class="muted">會根據這裡的檢查紀錄，用白話回答。回答是幫你看懂資料用的，治療上的決定請以醫療團隊的意見為準。問題會被記錄下來。</p>
+    <p id="quota" class="muted"></p>
+    <label class="muted" for="asker">你是誰（選填）</label><input id="asker" placeholder="例如：大女兒" style="margin-bottom:10px">
+    <label class="muted" for="q">你的問題</label><textarea id="q" rows="3" maxlength="500" style="width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px" placeholder="例如：這次的白血球偏低是什麼意思？"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="askBtn">送出</button></div>
+    <div id="ans"></div>
   </section>
   <section id="v-set" hidden>
     <div class="card">
@@ -87,8 +96,8 @@ svg text{fill:var(--mute);font-size:12px}
     </div>
     <div class="card">
       <h3>密碼</h3>
-      <p class="muted">要讓這支手機忘記密碼（例如手機要給別人用），按下面的按鈕。下次打開需要重新輸入。</p>
-      <button id="forget">忘記密碼並清除資料</button>
+      <p class="muted">這支手機不會記住密碼，每次打開都要輸入；離開 app 超過 5 分鐘也會自動上鎖。如果手機要給別人用，可以把存在手機裡的紀錄全部清掉。</p>
+      <div class="row"><button id="lockNow">立刻上鎖</button><button id="forget">清除這支手機上的資料</button></div>
     </div>
   </section>
 </main>
@@ -132,31 +141,36 @@ async function fetchPkg(){
   if (!r.ok) throw new Error(r.status === 404 ? '還沒有上傳資料' : '下載失敗');
   return await r.json();
 }
+let memKey = null, pending = null;
 async function openWith(pkg){
-  const k = await get('key');
-  if (k && k.id === keyId(pkg)) {
-    try { data = await decrypt(pkg, k.key); await put('pkg', pkg); return true; } catch {}
+  if (memKey && memKey.id === keyId(pkg)) {
+    try { data = await decrypt(pkg, memKey.key); await put('pkg', pkg); return true; } catch {}
   }
   return false;
 }
+function lock(msg){
+  memKey = null; data = null; $('app').hidden = true; $('viewer').hidden = true; $('ans').innerHTML = '';
+  $('lock').hidden = false; $('pwMsg').textContent = msg || ''; $('pw').value = ''; 
+}
 async function start(){
   try { if ('serviceWorker' in navigator) await navigator.serviceWorker.register('sw.js'); } catch {}
-  let pkg = await get('pkg').catch(() => null);
-  if (pkg && await openWith(pkg)) { showApp(); if (navigator.onLine) update(true); return; }
-  try { pkg = await fetchPkg(); } catch (e) { if (!pkg) { $('pwMsg').textContent = navigator.onLine ? e.message : '第一次使用需要網路。'; } }
-  if (pkg) { pending = pkg; }
+  try { await get('key') && await kv('readwrite', s => s.delete('key')); } catch {}
+  pending = await get('pkg').catch(() => null);
+  if (!pending) { try { pending = await fetchPkg(); } catch (e) { $('pwMsg').textContent = navigator.onLine ? e.message : '第一次使用需要網路。'; } }
   $('lock').hidden = false;
 }
-let pending = null;
 $('pwForm').onsubmit = async e => {
   e.preventDefault();
+  if (!pending) pending = await get('pkg').catch(() => null);
   if (!pending) { try { pending = await fetchPkg(); } catch (err) { $('pwMsg').textContent = navigator.onLine ? err.message : '第一次使用需要網路。'; return; } }
   $('pwMsg').textContent = '解開中…';
   try {
     const key = await deriveKey($('pw').value, pending);
     data = await decrypt(pending, key);
-    await put('key', { id: keyId(pending), key }); await put('pkg', pending);
-    $('pw').value = ''; $('lock').hidden = true; pending = null; showApp(); syncImages();
+    memKey = { id: keyId(pending), key };
+    await put('pkg', pending);
+    $('pw').value = ''; pending = null; showApp();
+    if (navigator.onLine) update(true);
   } catch { $('pwMsg').textContent = '密碼不對，請再試一次。'; }
 };
 async function update(quiet){
@@ -165,9 +179,15 @@ async function update(quiet){
   try {
     const pkg = await fetchPkg();
     if (await openWith(pkg)) { render(); $('msg').textContent = quiet ? '' : '已是最新資料。'; syncImages(); }
-    else { pending = pkg; $('app').hidden = true; $('lock').hidden = false; $('pwMsg').textContent = '密碼已更換，請輸入新的密碼。'; }
+    else { pending = pkg; lock('密碼已更換，請輸入新的密碼。'); }
   } catch (e) { if (!quiet) $('msg').textContent = '更新失敗：' + e.message; }
 }
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (memKey && Date.now() - hiddenAt > 5 * 60 * 1000) lock('離開太久，已自動上鎖。');
+});
+$('lockNow').onclick = () => lock('');
 $('refresh').onclick = () => update(false);
 
 /* ---------- offline full images ---------- */
@@ -238,8 +258,8 @@ $('vclose').onclick = () => { $('viewer').hidden = true; $('vimg').removeAttribu
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   view = b.dataset.v;
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
-  ['list','trend','set'].forEach(x => $('v-'+x).hidden = x !== view);
-  if (view === 'trend') drawTrend(); if (view === 'set') showUsage();
+  ['list','trend','ask','set'].forEach(x => $('v-'+x).hidden = x !== view);
+  if (view === 'trend') drawTrend(); if (view === 'set') showUsage(); if (view === 'ask') showQuota();
 });
 function fillSel(){
   const cnt = {}; (data.visits||[]).forEach(v => (v.metrics||[]).forEach(m => { if (m.name) cnt[m.name] = (cnt[m.name]||0)+1; }));
@@ -271,9 +291,41 @@ function drawTrend(){
 }
 new ResizeObserver(() => { if (view === 'trend' && data) drawTrend(); }).observe($('chart'));
 
+/* ---------- ask ---------- */
+const askCfg = () => (data?.ask?.url && /^https:\/\//.test(data.ask.url) && data.ask.token) ? data.ask : null;
+try { $('asker').value = localStorage.getItem('asker') || ''; } catch {}
+$('asker').onchange = () => { try { localStorage.setItem('asker', $('asker').value.trim()); } catch {} };
+async function showQuota(){
+  const c = askCfg();
+  if (!c) { $('quota').textContent = '問答功能還沒開啟。'; $('askBtn').disabled = true; return; }
+  if (!navigator.onLine) { $('quota').textContent = '問問題需要網路。'; $('askBtn').disabled = true; return; }
+  $('askBtn').disabled = false;
+  try {
+    const r = await fetch(c.url.replace(/\/$/, '') + '/quota', { headers: { Authorization: 'Bearer ' + c.token } });
+    const j = await r.json();
+    if (r.ok) $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`;
+  } catch {}
+}
+$('askBtn').onclick = async () => {
+  const c = askCfg(), q = $('q').value.trim(); if (!c || !q) return;
+  if (!navigator.onLine) { $('quota').textContent = '問問題需要網路。'; return; }
+  const box = document.createElement('div'); box.className = 'qa';
+  box.innerHTML = '<b class="qq"></b><div class="a muted">回答中，大約需要 10～30 秒…</div>';
+  box.querySelector('.qq').textContent = q; $('ans').prepend(box);
+  const a = box.querySelector('.a'); $('askBtn').disabled = true;
+  try {
+    const records = (data.visits || []).map(v => ({ 日期: v.date, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 給家人的說明: v.family || undefined }));
+    const r = await fetch(c.url.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token }, body: JSON.stringify({ question: q, asker: $('asker').value.trim(), records }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { a.className = 'a'; a.textContent = j.answer; $('q').value = ''; $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`; }
+    else a.textContent = j.error === 'limit' ? '今天的 20 題已經問完了，明天再來問。' : j.error === 'unauthorized' ? '問答通行碼不對，請聯絡管理的家人。' : '暫時沒辦法回答，請稍後再試。';
+  } catch { a.textContent = '連不上問答服務，請確認有網路後再試。'; }
+  finally { $('askBtn').disabled = false; }
+};
+
 /* ---------- online state ---------- */
 const net = () => { $('off').hidden = navigator.onLine; };
-addEventListener('online', () => { net(); if (data) update(true); }); addEventListener('offline', net); net();
+addEventListener('online', () => { net(); if (data) update(true); if (view === 'ask') showQuota(); }); addEventListener('offline', net); net();
 
 start();
 }
