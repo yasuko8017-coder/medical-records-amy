@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f4b7c">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="醫療紀錄">
+<title>醫療紀錄</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ef,#14161b);--card:light-dark(#fff,#1e2128);--ink:light-dark(#1d2129,#eceae6);--mute:light-dark(#5d6470,#a3a9b3);--line:light-dark(#e3ddd3,#2f333c);--main:light-dark(#2f4b7c,#8fb0e8);--acc:light-dark(#d9512c,#ff8a63);--soft:light-dark(#e9eef7,#232c3d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{line-height:1.2;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer}
+button.pri{background:var(--main);color:var(--bg);border-color:var(--main);font-weight:700}
+input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mute);font-size:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+header{background:var(--main);color:var(--bg);padding:calc(16px + env(safe-area-inset-top)) 0 0}
+header h1{font-size:30px}
+#upd{font-size:15px;opacity:.9;margin:4px 0 12px}
+header button.pri{background:var(--bg);color:var(--main);border-color:var(--bg)}
+nav{display:flex;gap:4px}
+nav button{background:transparent;border:0;color:inherit;border-radius:10px 10px 0 0;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+main{padding:16px 0 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.date{font-weight:700;color:var(--main);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:15px}
+.chip.out{outline:2px solid var(--acc)}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.thumbs button{flex:none;padding:0;width:96px;height:120px;overflow:hidden;background:var(--soft)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.aud{display:inline-block;margin-top:8px;color:var(--main);font-weight:700}
+#viewer{position:fixed;inset:0;background:rgb(0 0 0/.92);display:flex;flex-direction:column;z-index:9}
+#viewer[hidden]{display:none}
+#viewer .bar{display:flex;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;align-items:center}
+#viewer .bar button{background:#333;color:#fff;border-color:#555}
+#viewer .img{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+#viewer img{max-width:100%;height:auto}
+#vnote{color:#ddd;padding:0 12px 12px;font-size:15px}
+svg text{fill:var(--mute);font-size:12px}
+.lock{max-width:420px;margin:12vh auto 0;padding:0 16px}
+#off{background:var(--acc);color:#fff;text-align:center;font-size:14px;padding:4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="off" hidden>目前沒有網路，顯示的是上次更新的資料</div>
+
+<section id="lock" class="lock" hidden>
+  <h1 style="font-size:28px">醫療紀錄</h1>
+  <p class="muted">第一次使用，請輸入家人給你的密碼。輸入一次後，這支手機就會記住。</p>
+  <form id="pwForm"><input id="pw" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
+  <div class="row" style="margin-top:12px"><button class="pri" style="flex:1">打開</button></div></form>
+  <p id="pwMsg" class="muted" role="status"></p>
+</section>
+
+<div id="app" hidden>
+<header><div class="wrap">
+  <div class="row"><h1>醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh">更新</button></div>
+  <div id="upd"></div>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="trend">趨勢</button><button role="tab" data-v="set">設定</button></nav>
+</div></header>
+<main class="wrap">
+  <div id="msg" class="muted" role="status"></div>
+  <section id="v-list"></section>
+  <section id="v-trend" hidden>
+    <select id="mSel" aria-label="選擇項目" style="margin-top:4px"></select>
+    <div class="card" style="margin-top:12px"><svg id="chart" width="100%" height="240" role="img" aria-label="趨勢圖"></svg><div id="mTable"></div></div>
+  </section>
+  <section id="v-set" hidden>
+    <div class="card">
+      <h3>離線保存清晰版報告</h3>
+      <p class="muted">縮圖一定會存在手機裡。清晰版比較佔空間，只保存最近幾次的；更早的要有網路才看得清楚。</p>
+      <select id="keep" aria-label="保存幾次"><option value="0">不保存</option><option value="1">最近 1 次</option><option value="2">最近 2 次</option><option value="3">最近 3 次</option><option value="5">最近 5 次</option></select>
+      <p class="muted" id="usage"></p>
+    </div>
+    <div class="card">
+      <h3>密碼</h3>
+      <p class="muted">要讓這支手機忘記密碼（例如手機要給別人用），按下面的按鈕。下次打開需要重新輸入。</p>
+      <button id="forget">忘記密碼並清除資料</button>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="viewer" hidden role="dialog" aria-label="報告">
+  <div class="bar"><span id="vtitle" style="flex:1"></span><a id="vopen" style="color:#9cf" target="_blank" rel="noopener">在雲端硬碟開啟</a><button id="vclose">關閉</button></div>
+  <div id="vnote"></div>
+  <div class="img"><img id="vimg" alt=""></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IMG_CACHE = 'full-images';
+let data = null, view = 'list';
+
+/* ---------- tiny IndexedDB key-value ---------- */
+const idb = new Promise((ok, no) => { const r = indexedDB.open('family-records', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function kv(mode, fn){ const d = await idb; return new Promise((ok, no) => { const t = d.transaction('kv', mode); const q = fn(t.objectStore('kv')); t.oncomplete = () => ok(q?.result); t.onerror = () => no(t.error); }); }
+const get = k => kv('readonly', s => s.get(k));
+const put = (k, v) => kv('readwrite', s => s.put(v, k));
+const clearAll = () => kv('readwrite', s => s.clear());
+
+/* ---------- crypto ---------- */
+const fromB64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+async function deriveKey(pw, pkg){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt: fromB64(pkg.salt), iterations: pkg.iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+}
+async function decrypt(pkg, key){
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: fromB64(pkg.iv) }, key, fromB64(pkg.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const keyId = pkg => pkg.salt + ':' + pkg.iter;
+
+/* ---------- loading ---------- */
+async function fetchPkg(){
+  const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status === 404 ? '還沒有上傳資料' : '下載失敗');
+  return await r.json();
+}
+async function openWith(pkg){
+  const k = await get('key');
+  if (k && k.id === keyId(pkg)) {
+    try { data = await decrypt(pkg, k.key); await put('pkg', pkg); return true; } catch {}
+  }
+  return false;
+}
+async function start(){
+  try { if ('serviceWorker' in navigator) await navigator.serviceWorker.register('sw.js'); } catch {}
+  let pkg = await get('pkg').catch(() => null);
+  if (pkg && await openWith(pkg)) { showApp(); if (navigator.onLine) update(true); return; }
+  try { pkg = await fetchPkg(); } catch (e) { if (!pkg) { $('pwMsg').textContent = navigator.onLine ? e.message : '第一次使用需要網路。'; } }
+  if (pkg) { pending = pkg; }
+  $('lock').hidden = false;
+}
+let pending = null;
+$('pwForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!pending) { try { pending = await fetchPkg(); } catch (err) { $('pwMsg').textContent = navigator.onLine ? err.message : '第一次使用需要網路。'; return; } }
+  $('pwMsg').textContent = '解開中…';
+  try {
+    const key = await deriveKey($('pw').value, pending);
+    data = await decrypt(pending, key);
+    await put('key', { id: keyId(pending), key }); await put('pkg', pending);
+    $('pw').value = ''; $('lock').hidden = true; pending = null; showApp(); syncImages();
+  } catch { $('pwMsg').textContent = '密碼不對，請再試一次。'; }
+};
+async function update(quiet){
+  if (!navigator.onLine) { $('msg').textContent = '目前沒有網路，等有網路再按「更新」。'; return; }
+  if (!quiet) $('msg').textContent = '更新中…';
+  try {
+    const pkg = await fetchPkg();
+    if (await openWith(pkg)) { render(); $('msg').textContent = quiet ? '' : '已是最新資料。'; syncImages(); }
+    else { pending = pkg; $('app').hidden = true; $('lock').hidden = false; $('pwMsg').textContent = '密碼已更換，請輸入新的密碼。'; }
+  } catch (e) { if (!quiet) $('msg').textContent = '更新失敗：' + e.message; }
+}
+$('refresh').onclick = () => update(false);
+
+/* ---------- offline full images ---------- */
+async function keepN(){ return (await get('keep')) ?? 2; }
+async function syncImages(){
+  if (!navigator.onLine || !data || !('caches' in window)) return;
+  const n = await keepN();
+  const want = new Set(sortedVisits().slice(0, n).flatMap(v => (v.files||[]).map(f => f.full).filter(Boolean)));
+  const c = await caches.open(IMG_CACHE);
+  for (const req of await c.keys()) if (!want.has(req.url)) await c.delete(req);
+  for (const u of want) { if (!await c.match(u)) { try { await c.put(u, await fetch(u, { mode: 'no-cors' })); } catch {} } }
+  showUsage();
+}
+async function isCached(u){ try { return !!(await (await caches.open(IMG_CACHE)).match(u)); } catch { return false; } }
+async function showUsage(){
+  try { const e = await navigator.storage.estimate(); $('usage').textContent = `這個 app 目前用了手機約 ${(e.usage/1e6).toFixed(1)} MB。`; } catch {}
+}
+$('keep').onchange = async () => { await put('keep', +$('keep').value); syncImages(); };
+$('forget').onclick = async () => {
+  await clearAll(); try { await caches.delete(IMG_CACHE); } catch {}
+  location.reload();
+};
+
+/* ---------- render ---------- */
+const sortedVisits = () => [...(data?.visits || [])].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+function outOfRange(m){
+  const r = String(m.ref||'').match(/(-?[\d.]+)\s*[-~～–]\s*(-?[\d.]+)/), v = parseFloat(String(m.value).replace(/[^\d.\-]/g,''));
+  return r && !isNaN(v) && (v < +r[1] || v > +r[2]);
+}
+function showApp(){ $('lock').hidden = true; $('app').hidden = false; get('keep').then(k => $('keep').value = String(k ?? 2)); render(); }
+function render(){
+  const d = new Date(data.updated);
+  $('upd').textContent = '最後更新：' + d.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  const L = sortedVisits();
+  $('v-list').innerHTML = L.length ? L.map(v => `
+    <div class="card">
+      <div class="date">${esc(v.date)}</div>
+      <h2 style="font-size:20px;margin-top:2px">${esc(v.title || '檢查')}</h2>
+      ${v.place ? `<div class="muted">${esc(v.place)}</div>` : ''}
+      ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
+      ${v.notes ? `<p style="white-space:pre-wrap;margin:10px 0 0">${esc(v.notes)}</p>` : ''}
+      ${(v.files||[]).some(f => f.kind !== 'audio') ? `<div class="thumbs">${v.files.filter(f => f.kind !== 'audio').map(f => `<button data-v="${esc(v.id)}" data-f="${esc(f.id)}" aria-label="看${esc(f.name)}">${f.thumb && /^data:image\//.test(f.thumb) ? `<img src="${esc(f.thumb)}" alt="">` : `<span class="muted">${f.kind==='pdf'?'PDF':'照片'}</span>`}</button>`).join('')}</div>` : ''}
+      ${(v.files||[]).filter(f => f.kind === 'audio').map(f => /^https:\/\//.test(f.open) ? `<div><a class="aud" href="${esc(f.open)}" target="_blank" rel="noopener">▶ 播放錄音：${esc(f.name)}</a> <span class="muted">（需要網路）</span></div>` : '').join('')}
+    </div>`).join('') : '<div class="card">還沒有任何紀錄。</div>';
+  document.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => openViewer(b.dataset.v, b.dataset.f));
+  outOfRangeNote();
+  fillSel(); if (view === 'trend') drawTrend();
+}
+function outOfRangeNote(){
+  const any = (data.visits||[]).some(v => (v.metrics||[]).some(outOfRange));
+  if (any && !$('v-list').querySelector('.legend')) $('v-list').insertAdjacentHTML('afterbegin', '<p class="muted legend">紅框的數值超出報告上的參考範圍。</p>');
+}
+
+/* ---------- viewer ---------- */
+async function openViewer(vid, fid){
+  const v = data.visits.find(x => x.id === vid), f = v?.files.find(x => x.id === fid); if (!f) return;
+  $('vtitle').textContent = v.date + ' ' + f.name;
+  if (/^https:\/\//.test(f.open)) { $('vopen').href = f.open; $('vopen').hidden = !navigator.onLine; } else $('vopen').hidden = true;
+  const cached = f.full && await isCached(f.full);
+  if (f.full && (navigator.onLine || cached)) { $('vimg').src = f.full; $('vnote').textContent = ''; }
+  else { $('vimg').src = f.thumb && /^data:image\//.test(f.thumb) ? f.thumb : ''; $('vnote').textContent = '目前沒有網路，只能看縮圖。有網路時再打開就會是清晰版。'; }
+  $('vimg').onerror = () => { $('vnote').textContent = '清晰版載入失敗，請稍後再試，或在雲端硬碟開啟。'; if (f.thumb) $('vimg').src = f.thumb; };
+  $('viewer').hidden = false;
+}
+$('vclose').onclick = () => { $('viewer').hidden = true; $('vimg').removeAttribute('src'); };
+
+/* ---------- tabs & trend ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  view = b.dataset.v;
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  ['list','trend','set'].forEach(x => $('v-'+x).hidden = x !== view);
+  if (view === 'trend') drawTrend(); if (view === 'set') showUsage();
+});
+function fillSel(){
+  const cnt = {}; (data.visits||[]).forEach(v => (v.metrics||[]).forEach(m => { if (m.name) cnt[m.name] = (cnt[m.name]||0)+1; }));
+  const names = Object.keys(cnt).sort((a,b) => cnt[b]-cnt[a]), cur = $('mSel').value;
+  $('mSel').innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}（${cnt[n]} 次）</option>`).join('') || '<option value="">還沒有數值</option>';
+  if (names.includes(cur)) $('mSel').value = cur;
+}
+$('mSel').onchange = drawTrend;
+function drawTrend(){
+  const svg = $('chart'), name = $('mSel').value;
+  const P = sortedVisits().reverse().flatMap(v => (v.metrics||[]).filter(m => m.name === name).map(m => ({ date: v.date, value: parseFloat(String(m.value).replace(/[^\d.\-]/g,'')), raw: m.value, unit: m.unit, ref: m.ref }))).filter(p => !isNaN(p.value));
+  const W = svg.clientWidth || 340, H = 240, l = 44, r = 12, t = 16, b = 32;
+  if (!P.length) { svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle">還沒有數值</text>`; $('mTable').innerHTML = ''; return; }
+  const ref = (P[P.length-1].ref||'').match(/(-?[\d.]+)\s*[-~～–]\s*(-?[\d.]+)/);
+  let lo = Math.min(...P.map(p=>p.value)), hi = Math.max(...P.map(p=>p.value));
+  if (ref) { lo = Math.min(lo, +ref[1]); hi = Math.max(hi, +ref[2]); }
+  if (lo === hi) { lo -= 1; hi += 1; } const pad = (hi-lo)*.1; lo -= pad; hi += pad;
+  const x = i => P.length === 1 ? (l+W-r)/2 : l + i*(W-l-r)/(P.length-1), y = v => t + (hi-v)*(H-t-b)/(hi-lo);
+  let s = '';
+  if (ref) s += `<rect x="${l}" y="${y(+ref[2])}" width="${W-l-r}" height="${Math.max(0,y(+ref[1])-y(+ref[2]))}" fill="var(--soft)"/><text x="${W-r}" y="${y(+ref[2])-4}" text-anchor="end">參考範圍 ${esc(ref[1])}–${esc(ref[2])}</text>`;
+  [lo+pad,(lo+hi)/2,hi-pad].forEach(v => s += `<text x="${l-6}" y="${y(v)+4}" text-anchor="end">${+v.toPrecision(3)}</text><line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`);
+  s += `<polyline fill="none" stroke="var(--main)" stroke-width="2.5" points="${P.map((p,i)=>x(i)+','+y(p.value)).join(' ')}"/>`;
+  const every = Math.ceil(P.length / Math.max(1, Math.floor((W-l-r)/64)));
+  P.forEach((p,i) => { const out = ref && (p.value < +ref[1] || p.value > +ref[2]);
+    s += `<circle cx="${x(i)}" cy="${y(p.value)}" r="5" fill="${out?'var(--acc)':'var(--main)'}"/>`;
+    if (i % every === 0 || i === P.length-1) s += `<text x="${x(i)}" y="${H-10}" text-anchor="${i===P.length-1&&P.length>1?'end':i===0&&P.length>1?'start':'middle'}">${esc(p.date.slice(5))}</text>`; });
+  svg.innerHTML = s;
+  $('mTable').innerHTML = `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:15px">${[...P].reverse().map(p => `<tr style="border-top:1px solid var(--line)"><td style="padding:6px 0">${esc(p.date)}</td><td style="text-align:right"><b>${esc(p.raw)}</b> ${esc(p.unit||'')}</td></tr>`).join('')}</table>`;
+}
+new ResizeObserver(() => { if (view === 'trend' && data) drawTrend(); }).observe($('chart'));
+
+/* ---------- online state ---------- */
+const net = () => { $('off').hidden = navigator.onLine; };
+addEventListener('online', () => { net(); if (data) update(true); }); addEventListener('offline', net); net();
+
+start();
+}
+</script>
+</body>
+</html>
