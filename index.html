@@ -40,6 +40,7 @@ main.wrap{padding-top:16px;padding-bottom:48px}
 .md p{margin:8px 0 0}.md ul,.md ol{margin:6px 0 0;padding-inline-start:1.4em}.md h4{margin:10px 0 0;font-size:17px}.md a{color:var(--main)}
 .notice{background:#fdf0ea;border:1px solid #f4d3c6;border-radius:14px;padding:14px 16px;margin-bottom:14px}.notice h2{font-size:19px;color:#b44a2c}
 details.tr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}details.tr summary{cursor:pointer;color:var(--main);font-weight:700;min-height:36px;line-height:36px}
+.badge{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;background:var(--soft);color:var(--main)}.badge.today{background:#e0694a;color:#fff}
 .next{background:var(--soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:15px}.next p{white-space:pre-wrap;margin:2px 0 0}
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
 .qa{border-top:1px solid var(--line);padding:12px 0}.qa .a{white-space:pre-wrap;margin-top:6px}
@@ -237,6 +238,7 @@ function md(src){
   flushP(); flushL(); return out.join('');
 }
 
+function daysTo(d){ if (!d) return -1; const [y,m,dd] = d.split('-').map(Number); const t = new Date(); return Math.round((new Date(y, m-1, dd) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); }
 /* ---------- render ---------- */
 const sortedVisits = () => [...(data?.visits || [])].sort((a,b) => (b.date||'').localeCompare(a.date||''));
 function outOfRange(m){
@@ -249,7 +251,12 @@ function render(){
   $('upd').textContent = '最後更新：' + d.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
   const L = sortedVisits();
   const nt = data.notice?.text ? `<div class="notice"><h2>近期注意事項</h2><div class="md">${md(data.notice.text)}</div>${data.notice.updated ? `<div class="muted" style="margin-top:6px">更新於 ${esc(data.notice.updated)}</div>` : ''}</div>` : '';
-  $('v-list').innerHTML = nt + (L.length ? L.map(v => `
+  const ap = (data.appts || []).filter(a => daysTo(a.date) >= 0).sort((x,y) => (x.date+(x.time||'')).localeCompare(y.date+(y.time||'')));
+  const at = ap.length ? `<h2 style="font-size:19px;margin:4px 0 8px">接下來的掛號</h2>` + ap.map(a => { const n = daysTo(a.date), b = n === 0 ? '<span class="badge today">今天</span>' : n === 1 ? '<span class="badge">明天</span>' : `<span class="badge">${n} 天後</span>`;
+    return `<div class="card"><div class="row"><span class="date">${esc([a.date, a.time].filter(Boolean).join(' '))}</span>${a.no ? `<span class="muted">${esc(a.no)} 號</span>` : ''}<span class="sp"></span>${b}</div>
+    <h3 style="font-size:18px;margin-top:2px">${esc(a.item || '門診')}</h3><div class="muted">${esc([a.hospital, a.dept, a.doctor].filter(Boolean).join(' · '))}</div>
+    ${a.day ? `<div class="next md"><b>當天注意事項</b>${md(a.day)}</div>` : ''}${a.qs ? `<div class="next md" style="background:var(--card);border:1px solid var(--line)"><b>要問醫生</b>${md(a.qs)}</div>` : ''}</div>`; }).join('') + `<h2 style="font-size:19px;margin:16px 0 8px">檢查紀錄</h2>` : '';
+  $('v-list').innerHTML = nt + at + (L.length ? L.map(v => `
     <div class="card">
       <div class="date">${esc([v.date, v.time].filter(Boolean).join(' '))}</div>
       <h2 style="font-size:20px;margin-top:2px">${esc(v.title || '檢查')}</h2>
@@ -343,7 +350,7 @@ $('askBtn').onclick = async () => {
   box.querySelector('.qq').textContent = q; $('ans').prepend(box);
   const a = box.querySelector('.a'); $('askBtn').disabled = true;
   try {
-    const records = [...(data.notice?.text ? [{ 近期注意事項: data.notice.text }] : []), ...(data.visits || []).map(v => ({ 日期: v.date, 時間: v.time, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 下次要問: v.next || undefined, 報告翻譯: (v.files||[]).filter(f => f.translation).map(f => f.name + '：\n' + f.translation), 給家人的說明: v.family || undefined }))];
+    const records = [...(data.notice?.text ? [{ 近期注意事項: data.notice.text }] : []), ...((data.appts||[]).length ? [{ 接下來的掛號: data.appts }] : []), ...(data.visits || []).map(v => ({ 日期: v.date, 時間: v.time, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 下次要問: v.next || undefined, 報告翻譯: (v.files||[]).filter(f => f.translation).map(f => f.name + '：\n' + f.translation), 給家人的說明: v.family || undefined }))];
     const r = await fetch(c.url.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token }, body: JSON.stringify({ question: q, asker: $('asker').value.trim(), records }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) { a.className = 'a'; a.textContent = j.answer; $('q').value = ''; $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`; }
