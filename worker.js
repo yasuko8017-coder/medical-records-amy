@@ -9,6 +9,7 @@
 //   GET  /quota  今天還剩幾題
 //   GET  /admin  你自己看所有問答、下載 CSV（要輸入 ADMIN_KEY）
 //   GET  /transcribe  錄音轉文字（要輸入 ADMIN_KEY）
+//   GET  /data?folder=…  家人版取得最新的加密資料（從雲端硬碟的發佈資料夾）
 
 const ALLOWED_ORIGIN = 'https://yasuko8017-coder.github.io';
 const DAILY_LIMIT = 20;
@@ -104,6 +105,28 @@ async function quota(req, env, origin) {
   if (!env.FAMILY_TOKEN || !same(auth.replace(/^Bearer\s+/i, ''), env.FAMILY_TOKEN)) return json({ error: 'unauthorized' }, 401, origin);
   await setup(env);
   return json({ remaining: Math.max(0, DAILY_LIMIT - await usedToday(env)), limit: DAILY_LIMIT }, 200, origin);
+}
+
+/* ---------- 家人版資料：從公開的雲端硬碟資料夾取最新的加密檔 ---------- */
+async function data(url, origin) {
+  const folder = url.searchParams.get('folder') || '';
+  if (!/^[\w-]{10,80}$/.test(folder)) return json({ error: 'bad_folder' }, 400, origin);
+  const list = await fetch(`https://drive.google.com/embeddedfolderview?id=${folder}`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!list.ok) return json({ error: 'folder_unavailable' }, 502, origin);
+  const html = await list.text();
+  // 每個檔案是一個連結，名稱是 family-data-YYYYMMDDTHHMMSS.json；取名稱最新的那個
+  const found = [];
+  for (const m of html.matchAll(/\/file\/d\/([\w-]{20,})[\s\S]{0,800}?(family-data-[\dT]+\.json)/g)) found.push({ id: m[1], name: m[2] });
+  if (!found.length) return json({ error: 'no_data' }, 404, origin);
+  found.sort((a, b) => b.name.localeCompare(a.name));
+  const r = await fetch(`https://drive.google.com/uc?export=download&id=${found[0].id}`, { redirect: 'follow' });
+  if (!r.ok) return json({ error: 'download_failed' }, 502, origin);
+  const text = await r.text();
+  let pkg;
+  try { pkg = JSON.parse(text); } catch { return json({ error: 'not_data' }, 502, origin); }
+  // 只轉送我們自己的加密格式，避免被拿去當成任意檔案的轉送站
+  if (!pkg || pkg.v !== 1 || !pkg.ct || !pkg.iv || !pkg.salt) return json({ error: 'not_data' }, 502, origin);
+  return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors(origin) } });
 }
 
 /* ---------- 錄音轉文字 ---------- */
@@ -300,6 +323,7 @@ export default {
     try {
       if (url.pathname === '/ask' && req.method === 'POST') return await ask(req, env, origin);
       if (url.pathname === '/quota' && req.method === 'GET') return await quota(req, env, origin);
+      if (url.pathname === '/data' && req.method === 'GET') return await data(url, origin);
       if (url.pathname === '/admin') return await admin(req, env);
       if (url.pathname === '/transcribe') return new Response(TRANSCRIBE_PAGE, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
       if (url.pathname === '/stt' && req.method === 'POST') return await stt(req, env);
