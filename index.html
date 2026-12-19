@@ -265,7 +265,7 @@ function render(){
     ${a.day ? `<div class="next md"><b>當天注意事項</b>${md(a.day)}</div>` : ''}${a.qs ? `<div class="next md" style="background:var(--card);border:1px solid var(--line)"><b>要問醫生</b>${md(a.qs)}</div>` : ''}</div>`; }).join('') + `<h2 style="font-size:19px;margin:16px 0 8px">檢查紀錄</h2>` : '';
   $('v-list').innerHTML = nt + at + (L.length ? L.map(v => `
     <div class="card">
-      <div class="date">${esc([v.date, v.time].filter(Boolean).join(' ') + (v.endDate ? ` ～ ${v.endDate.slice(5)} 出院` : ''))}</div>
+      <div class="date">${esc([v.date, v.time].filter(Boolean).join(' ') + (v.endDate && v.endDate > v.date ? ` ～ ${v.endDate.slice(5)}${(v.types||[]).includes('住院') ? ' 出院' : ''}` : ''))}</div>
       <div class="tags">${(v.types && v.types.length ? v.types : [v.title || '檢查']).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>${v.title && v.types && v.types.length && !v.types.includes(v.title) ? `<h2 style="font-size:19px;margin-top:4px">${esc(v.title)}</h2>` : ''}
       ${v.place ? `<div class="muted">${esc(v.place)}</div>` : ''}
       ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
