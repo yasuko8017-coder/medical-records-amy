@@ -129,21 +129,78 @@ nav.tabbar button[aria-selected=true] svg{background:rgb(46 139 87/.12);border-r
 .bigbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:16px 18px;border-radius:16px;background:var(--main);color:#fff;border:0;min-height:76px}.bigbtn b{font-size:20px}.bigbtn span{font-size:14px;opacity:.92}.bigbtn small{font-size:12px;opacity:.8}
 .or{text-align:center;color:var(--mute);margin:14px 0}.syncbox{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgb(0 0 0/.06)}.synct{font-size:18px}
 body.locked nav.tabbar,body.locked #fab{display:none!important}
+
+/* ---- v2 visual polish ---- */
+:root{--main:#2e8b57;--deep:#1d6b45;--bg2:#eef3ef;--ink:#1f2a24;--mute:#6b7670}
+body{background:var(--bg2)!important;font-size:16px;line-height:1.6;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(135deg,#1d6b45 0%,#2e8b57 60%,#3fa06a 100%)!important;color:#fff!important;box-shadow:0 2px 10px rgb(29 107 69/.25)!important;padding:calc(10px + env(safe-area-inset-top)) 0 10px!important}
+header h1,.hrow h1{font-size:20px!important;font-weight:800;letter-spacing:.04em;color:#fff}
+#upd{color:rgb(255 255 255/.8)!important;font-size:12px!important;margin:2px 0 0!important}
+.ibtn{color:#fff!important;width:48px!important;min-height:48px!important}.ibtn span{font-size:11px!important;opacity:.92}
+.ibtn:active,.ibtn[aria-pressed="true"]{background:rgb(255 255 255/.18)!important}
+main.wrap{padding-top:16px!important}
+.sect{margin:4px 4px 10px!important}.sect h2{font-size:17px!important;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px}
+.sect h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--main)}
+h2.sub,.sub{font-size:15px}
+.card{padding:14px 16px 14px 18px!important;margin-bottom:12px!important;position:relative;overflow:hidden;box-shadow:0 1px 2px rgb(16 40 28/.06),0 4px 14px rgb(16 40 28/.05)!important}
+.card.visit::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc,#2e8b57)}
+.t-門診{--tc:#3d6fb6}.t-抽血{--tc:#c2477a}.t-檢查{--tc:#7a5bc4}.t-治療{--tc:#d9732c}.t-門診手術{--tc:#b83b3b}.t-住院{--tc:#2f8f83}.t-急診{--tc:#9b2c2c}
+.date{font-size:14px!important;font-weight:700;color:var(--ink)!important;font-variant-numeric:tabular-nums}
+.visit .muted{font-size:13px}
+.tags{margin-top:6px!important;gap:6px}
+.tag{font-size:12px!important;font-weight:700;border-radius:6px;padding:1px 8px!important;line-height:1.6;background:color-mix(in srgb,var(--c,#2e8b57) 12%,#fff)!important;color:var(--c,#2e8b57)!important}
+.tg-門診{--c:#3d6fb6}.tg-抽血{--c:#c2477a}.tg-檢查{--c:#7a5bc4}.tg-治療{--c:#d9732c}.tg-門診手術{--c:#b83b3b}.tg-住院{--c:#2f8f83}.tg-急診{--c:#9b2c2c}
+h3.vt{font-size:17px;font-weight:800;line-height:1.4;margin-top:6px;color:var(--ink)}
+.place{font-size:13px;color:var(--mute);margin-top:2px;display:flex;gap:4px;align-items:center}
+.place::before{content:"";width:12px;height:12px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat}
+.badge{font-size:12px!important;padding:1px 10px!important}.badge.today{background:#e0694a!important;box-shadow:0 2px 6px rgb(224 105 74/.3)}
+.next{background:#f6f8f7!important;border:1px solid #e4ebe6!important;border-radius:12px!important;padding:10px 12px!important;margin-top:12px!important;font-size:15px!important;line-height:1.65}
+.next>b:first-child{display:block;font-size:13px;color:var(--main);letter-spacing:.05em;margin-bottom:2px}
+.next ul,.next ol{margin:4px 0 0!important}.next li{margin:2px 0}
+.sum{background:#f4f9f5!important;border-left:3px solid var(--main)!important;border-radius:10px!important;padding:8px 12px!important;font-size:15px}
+details.tr{border:0!important;background:#f6f8f7!important;border-radius:10px!important}details.tr summary{font-size:14px!important}
+.md.exam{font-size:13.5px!important}
+.thumbs button{width:84px!important;height:104px!important;border:0!important;border-radius:10px!important}
+.rep h3{font-size:17px!important;font-weight:800}
+.kind{font-size:12px!important;border-radius:6px}
+.chipbar button{min-height:34px!important;font-size:14px;padding:0 14px;border-color:#dbe4de;background:#fff}
+#sumBtn{font-size:13px!important;min-height:30px!important;padding:0 12px!important}
+.pending{border-width:1px!important;box-shadow:0 2px 10px rgb(179 38 30/.08)}
+.total,.treat{box-shadow:none!important}
+nav.tabbar{box-shadow:0 -2px 12px rgb(16 40 28/.06);border-top:0!important}
+nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar button[aria-selected=true]{color:var(--deep)!important;font-weight:800}
+#fab{min-height:46px!important;font-size:15px;padding:0 18px!important;box-shadow:0 6px 18px rgb(29 107 69/.35)!important}
+.rep .muted,.rpt .muted{font-size:13px!important}.aud{font-size:14px!important;text-decoration:none!important}.date{letter-spacing:0}.rpt{border-radius:12px!important}
+/* lock / home */
+.lock[hidden]{display:none!important}
+.lock{max-width:440px!important;margin:0 auto!important;padding:0!important;min-height:100vh;display:flex;flex-direction:column}
+.lockhero{background:linear-gradient(150deg,#1d6b45 0%,#2e8b57 55%,#48a874 100%);color:#fff;padding:calc(56px + env(safe-area-inset-top)) 24px 64px;border-radius:0 0 28px 28px;text-align:center}
+.lockhero .logo{width:64px;height:64px;border-radius:18px;background:rgb(255 255 255/.18);display:grid;place-items:center;margin:0 auto 14px}
+.lockhero h1{font-size:26px!important;font-weight:800;letter-spacing:.06em;margin:0!important}
+.lockhero p{margin:6px 0 0;opacity:.85;font-size:14px}
+.lockbody{padding:0 18px 24px;margin-top:-36px}
+.bigbtn{background:#fff!important;color:var(--ink)!important;box-shadow:0 4px 18px rgb(16 40 28/.1);flex-direction:row!important;align-items:center!important;gap:14px!important}
+.bigbtn .bi{width:46px;height:46px;flex:none;border-radius:14px;background:#e6f3eb;color:var(--main);display:grid;place-items:center}
+.bigbtn .bt{display:flex;flex-direction:column;gap:2px;flex:1;font-size:inherit!important;color:var(--ink)!important}.bigbtn .bt>span{font-size:13px!important;color:var(--mute)!important}.bigbtn b{font-size:18px!important;color:var(--ink)}.bigbtn span{font-size:13px!important;color:var(--mute);opacity:1!important}.bigbtn small{font-size:12px!important;color:var(--main);opacity:1!important;font-weight:600}
+.syncbox{box-shadow:0 4px 18px rgb(16 40 28/.08)!important}.synct{font-size:17px!important}
+.or{font-size:13px;margin:12px 0!important}
 </style>
 </head>
 <body>
 <div id="off" hidden>目前沒有網路，顯示的是上次更新的資料</div>
 
 <section id="lock" class="lock" hidden>
-  <h1 style="font-size:28px;margin-bottom:20px">Amy 醫療紀錄</h1>
+  <div class="lockhero"><div class="logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/><path d="M8 12h2.5l1.5-2.5 2 4 1-1.5H17"/></svg></div><h1>Amy 醫療紀錄</h1><p>媽媽的看診、檢查與治療紀錄</p></div>
+  <div class="lockbody">
   <div id="offBox" hidden>
-    <button class="bigbtn" id="offBtn" type="button"><b>離線閱讀</b><span>打開手機裡已存的資料，不用密碼、不用網路</span><small id="offInfo"></small></button>
+    <button class="bigbtn" id="offBtn" type="button"><span class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="bt"><b>離線閱讀</b><span>打開手機裡已存的資料，不用密碼</span><small id="offInfo"></small></span></button>
     <div class="or">或</div>
   </div>
-  <form id="pwForm" class="syncbox"><b class="synct">同步更新</b><span class="muted" style="display:block;margin:2px 0 8px">抓最新的資料，需要網路和密碼</span>
+  <form id="pwForm" class="syncbox"><b class="synct">同步更新</b><span class="muted" style="display:block;margin:2px 0 10px;font-size:13px">抓最新的資料，需要網路和密碼</span>
   <input id="pw" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
   <div class="row" style="margin-top:10px"><button class="pri" style="flex:1">同步更新</button></div></form>
-  <p id="pwMsg" role="status" style="color:#b44a2c;font-weight:600;font-size:16px;line-height:1.5"></p>
+  <p id="pwMsg" role="status" style="color:#b44a2c;font-weight:600;font-size:15px;line-height:1.5;text-align:center"></p>
+  </div>
 </section>
 
 <div id="app" hidden>
@@ -431,11 +488,11 @@ function card(v){
   else if (typesOf(v).includes('檢查')) body = (v.notes ? `<div class="md exam">${md(v.notes)}</div>` : '') + (v.day ? `<div class="next md"><b>當時的注意事項</b>${md(v.day)}</div>` : '');
   else { const b = briefOf(v), det = [v.notes ? `<div class="md">${md(v.notes)}</div>` : '', v.next ? `<div class="next md"><b>下次要問醫生</b>${md(v.next)}</div>` : '', trBits(v)].join('');
     body = (b ? `<div class="sum md">${md(b)}</div>` : '') + (det ? `<details class="tr more"><summary>看詳細內容</summary>${det}</details>` : ''); }
-  return `<div class="card visit" id="c-${esc(v.id)}">
+  return `<div class="card visit t-${esc(typesOf(v)[0]||'')}" id="c-${esc(v.id)}">
     <div class="row"><span class="date">${esc(dateText(v))}</span>${v.no ? `<span class="muted">${esc(v.no)} 號</span>` : ''}<span class="sp"></span>${badge(v)}</div>
-    <div class="tags">${typesOf(v).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-    ${v.title && !TYPES.includes(v.title) ? `<h3 style="font-size:18px;margin-top:4px">${esc(v.title)}</h3>` : ''}
-    ${placeOf(v) ? `<div class="muted">${esc(placeOf(v))}</div>` : ''}
+    <div class="tags">${typesOf(v).map(t => `<span class="tag tg-${esc(t)}">${esc(t)}</span>`).join('')}</div>
+    ${v.title && !TYPES.includes(v.title) ? `<h3 class="vt">${esc(v.title)}</h3>` : ''}
+    ${placeOf(v) ? `<div class="place">${esc(placeOf(v))}</div>` : ''}
     ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
     ${body}${fileBits(v)}${reportBlock(v)}</div>`;
 }
