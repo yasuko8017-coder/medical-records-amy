@@ -105,6 +105,7 @@ main.wrap{padding-bottom:90px}
 .linkish{background:none;border:0;color:var(--main);font-weight:700;padding:4px 0;min-height:36px;text-decoration:underline;cursor:pointer}
 .treat{background:#eef7f3;border-color:#cfe6da}.treat summary h3{color:#1f7a55}
 .next.md strong,.treat .md strong{color:#c0392b}
+.pending{background:#fdecea;border:2px solid #e0897f;border-radius:14px;padding:12px 16px;margin-bottom:12px}.pending h3{color:#b3261e;font-size:18px;margin:0 0 6px}.pending .md{color:#7a1c14}.pending .md strong{color:#b3261e}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ main.wrap{padding-bottom:90px}
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
   <section id="v-past" hidden><div class="sect"><h2>過去紀錄</h2></div><div id="pastList"></div></section>
-  <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
+  <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2></div><div id="repPending"></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
   <section id="v-treat" hidden><div class="sect"><h2>治療實施</h2></div><div id="treatPlan"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">接下來的治療</h3><div id="treatUp"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">做過的治療</h3><div id="treatPast"></div></section>
@@ -418,6 +419,8 @@ const isReport = v => typesOf(v).includes('檢查') || (v.files || []).some(f =>
 let repFilter = '全部';
 function repSummary(v){ const m = (v.notes || '').match(/###\s*報告重點\s*\n([\s\S]*?)(\n###|$)/); const lines = (m ? m[1] : '').split('\n').filter(l => /^\s*[-*•]/.test(l)).slice(0, 4); return lines.length ? lines.join('\n') : briefOf(v); }
 function renderReports(){
+  const pr = data.pendingResults;
+  $('repPending').innerHTML = pr?.text ? `<div class="pending"><h3>⏳ 還在等的結果</h3><div class="md">${md(pr.text)}</div></div>` : '';
   const t = data.reportSummary;
   $('repTotal').innerHTML = t?.text ? `<details class="card total" open><summary><h3>目前所有報告的總結</h3><span class="muted">AI解析，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
   const all = [...REPS()].sort((a,b) => (b.examDate||'').localeCompare(a.examDate||''));
