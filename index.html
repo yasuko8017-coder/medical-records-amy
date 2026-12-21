@@ -361,7 +361,7 @@ function reportBlock(v){
   return got.map(r => `<div class="rpt"><div class="row"><span class="kind" style="background:${repColor(r.kind)}">${esc(repLabel(r.kind))}</span><b>這次拿到的報告：${esc(r.title)}</b></div>
       <div class="muted">檢查日 ${esc(r.examDate||'')}${r.reportDate ? '・出報告 ' + esc(r.reportDate) : ''}</div>
       ${trBits(r)}${fileBits(r)}
-      <button class="linkish" data-rep="${esc(r.id)}">看報告重點和白話說明 →</button></div>`).join('')
+      <button class="linkish" data-rep="${esc(r.id)}">看報告重點和 AI 解析 →</button></div>`).join('')
     + ex.map(r => `<div class="rpt mini"><span class="muted">報告：</span><button class="linkish" data-rep="${esc(r.id)}">${esc(r.title)} →</button>${r.explainVisit ? `<span class="muted">（${esc(vDate(r.explainVisit).slice(5))} 門診說明）</span>` : ''}</div>`).join('');
 }
 function goReport(id){ showView('reports'); setTimeout(() => { const el = document.getElementById('r-' + id); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } }, 60); }
@@ -402,21 +402,21 @@ let repFilter = '全部';
 function repSummary(v){ const m = (v.notes || '').match(/###\s*報告重點\s*\n([\s\S]*?)(\n###|$)/); const lines = (m ? m[1] : '').split('\n').filter(l => /^\s*[-*•]/.test(l)).slice(0, 4); return lines.length ? lines.join('\n') : briefOf(v); }
 function renderReports(){
   const t = data.reportSummary;
-  $('repTotal').innerHTML = t?.text ? `<details class="card total" open><summary><h3>目前所有報告的總結</h3><span class="muted">Claude 整理，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
+  $('repTotal').innerHTML = t?.text ? `<details class="card total" open><summary><h3>目前所有報告的總結</h3><span class="muted">AI解析，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
   const all = [...REPS()].sort((a,b) => (b.examDate||'').localeCompare(a.examDate||''));
   const kinds = ['全部', ...REP_KINDS.map(k => k.key), '其他'].filter(k => k === '全部' || all.some(r => (r.kind||'其他') === k));
   if (!kinds.includes(repFilter)) repFilter = '全部';
   $('repFilter').innerHTML = kinds.map(k => `<button data-k="${esc(k)}" aria-pressed="${k === repFilter}">${esc(k === '全部' ? `全部（${all.length}）` : repLabel(k))}</button>`).join('');
   $('repFilter').querySelectorAll('button').forEach(b => b.onclick = () => { repFilter = b.dataset.k; renderReports(); });
   const list = all.filter(r => repFilter === '全部' || (r.kind||'其他') === repFilter);
-  $('repList').innerHTML = list.length ? list.map(r => { const det = [r.explain ? `<h4>白話說明（Claude 整理，以醫師說明為準）</h4><div class="md">${md(r.explain)}</div>` : '', r.notes ? `<div class="md">${md(r.notes)}</div>` : '', r.next ? `<div class="next md"><b>可以問醫生</b>${md(r.next)}</div>` : ''].join('');
+  $('repList').innerHTML = list.length ? list.map(r => { const det = [r.explain ? `<h4>AI解析（以醫師說明為準）</h4><div class="md">${md(r.explain)}</div>` : '', r.notes ? `<div class="md">${md(r.notes)}</div>` : '', r.next ? `<div class="next md"><b>可以問醫生</b>${md(r.next)}</div>` : ''].join('');
     return `<div class="card rep" id="r-${esc(r.id)}">
       <div class="row"><span class="kind" style="background:${repColor(r.kind)}">${esc(repLabel(r.kind))}</span><span class="date">${esc(r.reportDate || r.examDate || '')}</span></div>
       <h3>${esc(r.title)}</h3>
       <div class="muted">${esc(r.place || '')}</div>
       <div class="muted">檢查日 ${esc(r.examDate||'')}${r.explainVisit ? `・${esc(vDate(r.explainVisit))} 門診說明` : ''}</div>
       ${r.summary ? `<div class="sum md">${md(r.summary)}</div>` : ''}
-      ${det ? `<details class="tr more"><summary>看白話說明和詳細內容</summary>${det}</details>` : ''}
+      ${det ? `<details class="tr more"><summary>看 AI 解析和詳細內容</summary>${det}</details>` : ''}
       ${trBits(r)}${fileBits(r)}</div>`; }).join('') : '<div class="card muted">還沒有報告。</div>';
   bindThumbs($('repList'));
 }
