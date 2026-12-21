@@ -578,6 +578,8 @@ $('askBtn').onclick = async () => {
 
 /* ---------- online state ---------- */
 const net = () => { $('off').hidden = navigator.onLine; };
+setInterval(() => { if (data && navigator.onLine && document.visibilityState === 'visible') update(true); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && data && navigator.onLine) update(true); });
 addEventListener('online', () => { net(); if (data) update(true); if (!$('drawer').hidden) showQuota(); }); addEventListener('offline', net); net();
 
 start();
