@@ -188,6 +188,32 @@ async function deriveKey(pw, pkg){
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name:'PBKDF2', salt: fromB64(pkg.salt), iterations: pkg.iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
 }
+
+// Images come in separate encrypted "media" files listed in the main data.
+async function getParts(list){
+  const out = [];
+  for (const m of list || []) {
+    if (!/^family-media-[\w-]+\.json$/.test(m.name || '')) continue;
+    let p = await get('media:' + m.name).catch(() => null);
+    if (!p && navigator.onLine) {
+      try { const r = await fetch(m.name + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { p = await r.json(); await put('media:' + m.name, p); } } catch {}
+    }
+    if (p) out.push(p);
+  }
+  return out;
+}
+async function openData(pkg, key){
+  const d = await decrypt(pkg, key);
+  try {
+    const map = {};
+    for (const p of await getParts(d.media)) { try { Object.assign(map, await decrypt(p, key)); } catch {} }
+    for (const v of d.visits || []) for (const f of v.files || []) if (map['t:' + f.id]) f.thumb = map['t:' + f.id];
+    for (const t of d.tools || []) if (t.imageIds) t.images = t.imageIds.filter(x => map[x.id]).map(x => ({ name: x.name, src: map[x.id] }));
+    const keep = new Set((d.media || []).map(m => 'media:' + m.name));
+    kv('readwrite', s => s.getAllKeys()).then(ks => (ks || []).forEach(k => { if (String(k).startsWith('media:') && !keep.has(k)) kv('readwrite', s => s.delete(k)).catch(() => {}); })).catch(() => {});
+  } catch (e) { console.warn(e); }
+  return d;
+}
 async function decrypt(pkg, key){
   const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: fromB64(pkg.iv) }, key, fromB64(pkg.ct));
   return JSON.parse(new TextDecoder().decode(pt));
@@ -209,7 +235,7 @@ function rememberSource(){ const u = data?.source?.url; if (u && /^https:\/\//.t
 let memKey = null, pending = null;
 async function openWith(pkg){
   if (memKey && memKey.id === keyId(pkg)) {
-    try { data = await decrypt(pkg, memKey.key); await put('pkg', pkg); return true; } catch {}
+    try { data = await openData(pkg, memKey.key); await put('pkg', pkg); return true; } catch {}
   }
   return false;
 }
@@ -231,7 +257,7 @@ $('pwForm').onsubmit = async e => {
   $('pwMsg').textContent = '解開中…';
   try {
     const key = await deriveKey($('pw').value, pending);
-    data = await decrypt(pending, key);
+    data = await openData(pending, key);
     memKey = { id: keyId(pending), key }; rememberSource();
     await put('pkg', pending);
     $('pw').value = ''; pending = null; showApp();
