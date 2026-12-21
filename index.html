@@ -422,7 +422,7 @@ function renderReports(){
   const pr = data.pendingResults;
   $('repPending').innerHTML = pr?.text ? `<div class="pending"><h3>⏳ 還在等的結果</h3><div class="md">${md(pr.text)}</div></div>` : '';
   const t = data.reportSummary;
-  $('repTotal').innerHTML = t?.text ? `<details class="card total" open><summary><h3>目前所有報告的總結</h3><span class="muted">AI解析，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
+  $('repTotal').innerHTML = t?.text ? `<details class="card total"><summary><h3>報告總結</h3><span class="muted">AI解析，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
   const all = [...REPS()].sort((a,b) => (b.examDate||'').localeCompare(a.examDate||''));
   const kinds = ['全部', ...REP_KINDS.map(k => k.key), '其他'].filter(k => k === '全部' || all.some(r => (r.kind||'其他') === k));
   if (!kinds.includes(repFilter)) repFilter = '全部';

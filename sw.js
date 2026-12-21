@@ -1,5 +1,5 @@
 // 醫療紀錄 家人版：離線快取
-const SHELL = 'shell-v21';
+const SHELL = 'shell-v22';
 const IMG_CACHE = 'full-images';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
