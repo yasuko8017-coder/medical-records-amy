@@ -89,6 +89,17 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
 .card.flash{outline:3px solid var(--acc)}
 .sect{display:flex;align-items:center;gap:8px;margin:0 0 12px}.sect h2{font-size:22px;margin:0}
 .todo{background:#f3e7c9!important;color:#8a6414!important}
+#fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;background:var(--main);color:#fff;border:0;border-radius:999px;padding:0 20px;min-height:52px;font-weight:700;box-shadow:0 6px 20px rgb(61 111 182/.35)}
+#fab[hidden],#scrim[hidden]{display:none}
+#scrim{position:fixed;inset:0;background:rgb(0 0 0/.3);z-index:7}
+#drawer{position:fixed;z-index:8;background:var(--bg);display:flex;flex-direction:column;box-shadow:0 -8px 30px rgb(0 0 0/.18);right:0;bottom:0;left:0;height:85vh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+#drawer[hidden]{display:none}
+@media(min-width:760px){#drawer{left:auto;top:0;height:auto;width:440px;border-radius:18px 0 0 18px}}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px;border-bottom:1px solid var(--line)}.dhead h2{font-size:20px}.dhead button{width:44px;padding:0}
+.dbody{overflow-y:auto;padding:10px 16px 24px;flex:1}
+#q{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+.quota{background:var(--soft);color:var(--main);font-weight:700;border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-size:16px}
+main.wrap{padding-bottom:90px}
 </style>
 </head>
 <body>
@@ -104,9 +115,9 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
 
 <div id="app" hidden>
 <header><div class="wrap">
-  <div class="row"><h1>Amy 醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh">更新</button></div>
+  <div class="row"><h1>Amy 醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>更新</button></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">過去紀錄</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="cal">行事曆</button><button role="tab" data-v="tools">人工血管</button><button role="tab" data-v="ask">問問題</button><button role="tab" data-v="set">設定</button></nav>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">過去紀錄</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="cal">行事曆</button><button role="tab" data-v="tools">人工血管</button><button role="tab" data-v="set">設定</button></nav>
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
@@ -122,14 +133,6 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
   <section id="v-trend" hidden>
     <select id="mSel" aria-label="選擇項目" style="margin-top:4px"></select>
     <div class="card" style="margin-top:12px"><svg id="chart" width="100%" height="240" role="img" aria-label="趨勢圖"></svg><div id="mTable"></div></div>
-  </section>
-  <section id="v-ask" hidden>
-    <p class="muted">會根據這裡的檢查紀錄，用白話回答。回答是幫你看懂資料用的，治療上的決定請以醫療團隊的意見為準。問題會被記錄下來。</p>
-    <p id="quota" class="muted"></p>
-    <label class="muted" for="asker">你是誰（選填）</label><input id="asker" placeholder="例如：大女兒" style="margin-bottom:10px">
-    <label class="muted" for="q">你的問題</label><textarea id="q" rows="3" maxlength="500" style="width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px" placeholder="例如：這次的白血球偏低是什麼意思？"></textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" id="askBtn">送出</button></div>
-    <div id="ans"></div>
   </section>
   <section id="v-set" hidden>
     <div class="card">
@@ -147,6 +150,18 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
 </main>
 </div>
 
+<button id="fab" aria-haspopup="dialog" aria-controls="drawer" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/></svg>問問題</button>
+<div id="scrim" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="dhead"><h2 id="dTitle">問問題</h2><button id="dClose" aria-label="關閉">✕</button></div>
+  <div class="dbody">
+    <p id="quota" class="quota"></p>
+    <textarea id="q" rows="3" maxlength="500" aria-label="你的問題" placeholder="例如：這次的報告是什麼意思？"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" id="askBtn">送出</button></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 0">根據這裡的紀錄用白話回答，治療上的決定請以醫療團隊的意見為準。</p>
+    <div id="ans"></div>
+  </div>
+</aside>
 <div id="viewer" hidden role="dialog" aria-label="報告">
   <div class="bar"><span id="vtitle" style="flex:1"></span><a id="vopen" style="color:#9cf" target="_blank" rel="noopener">在雲端硬碟開啟</a><button id="vclose">關閉</button></div>
   <div id="vnote"></div>
@@ -199,7 +214,7 @@ async function openWith(pkg){
   return false;
 }
 function lock(msg){
-  memKey = null; data = null; $('app').hidden = true; $('viewer').hidden = true; $('ans').innerHTML = '';
+  memKey = null; data = null; $('app').hidden = true; closeDrawer(); $('fab').hidden = true; $('viewer').hidden = true; $('ans').innerHTML = '';
   $('lock').hidden = false; $('pwMsg').textContent = msg || ''; $('pw').value = ''; 
 }
 async function start(){
@@ -290,7 +305,7 @@ function outOfRange(m){
   const r = String(m.ref||'').match(/(-?[\d.]+)\s*[-~～–]\s*(-?[\d.]+)/), v = parseFloat(String(m.value).replace(/[^\d.\-]/g,''));
   return r && !isNaN(v) && (v < +r[1] || v > +r[2]);
 }
-function showApp(){ $('lock').hidden = true; $('app').hidden = false; get('keep').then(k => $('keep').value = String(k ?? 2)); render(); }
+function showApp(){ $('lock').hidden = true; $('app').hidden = false; $('fab').hidden = false; get('keep').then(k => $('keep').value = String(k ?? 2)); render(); }
 const typesOf = v => (v.types && v.types.length) ? v.types : ['門診'];
 const TYPES = ['門診','抽血','檢查','治療','門診手術','住院','急診'];
 const when = v => [v.date, v.time ? (v.endTime && v.endTime > v.time ? `${v.time}–${v.endTime}` : v.time) : ''].filter(Boolean).join(' ');
@@ -464,11 +479,11 @@ async function openViewer(vid, fid){
 $('vclose').onclick = () => { $('viewer').hidden = true; $('vimg').removeAttribute('src'); };
 
 /* ---------- tabs & trend ---------- */
-const VIEWS = ['list','past','reports','cal','tools','trend','ask','set'];
+const VIEWS = ['list','past','reports','cal','tools','trend','set'];
 function showView(v){
   view = v; document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v));
   VIEWS.forEach(x => $('v-'+x).hidden = x !== v); window.scrollTo(0, 0);
-  if (v === 'cal') renderCal(); if (v === 'set') showUsage(); if (v === 'ask') showQuota();
+  if (v === 'cal') renderCal(); if (v === 'set') showUsage(); 
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.v));
 function fillSel(){
@@ -503,8 +518,10 @@ new ResizeObserver(() => { if (view === 'trend' && data) drawTrend(); }).observe
 
 /* ---------- ask ---------- */
 const askCfg = () => (data?.ask?.url && /^https:\/\//.test(data.ask.url) && data.ask.token) ? data.ask : null;
-try { $('asker').value = localStorage.getItem('asker') || ''; } catch {}
-$('asker').onchange = () => { try { localStorage.setItem('asker', $('asker').value.trim()); } catch {} };
+function openDrawer(){ $('drawer').hidden = false; $('scrim').hidden = false; $('fab').hidden = true; showQuota(); setTimeout(() => $('q').focus(), 50); }
+function closeDrawer(){ $('drawer').hidden = true; $('scrim').hidden = true; $('fab').hidden = false; }
+$('fab').onclick = openDrawer; $('dClose').onclick = closeDrawer; $('scrim').onclick = closeDrawer;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
 async function showQuota(){
   const c = askCfg();
   if (!c) { $('quota').textContent = '問答功能還沒開啟。'; $('askBtn').disabled = true; return; }
@@ -513,7 +530,7 @@ async function showQuota(){
   try {
     const r = await fetch(c.url.replace(/\/$/, '') + '/quota', { headers: { Authorization: 'Bearer ' + c.token } });
     const j = await r.json();
-    if (r.ok) $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`;
+    if (r.ok) $('quota').textContent = `今天還可以問 ${j.remaining} 題（全家共用，每天 ${j.limit} 題）`;
   } catch {}
 }
 $('askBtn').onclick = async () => {
@@ -525,9 +542,9 @@ $('askBtn').onclick = async () => {
   const a = box.querySelector('.a'); $('askBtn').disabled = true;
   try {
     const records = [...(data.notice?.text ? [{ 近期注意事項: data.notice.text }] : []), ...((data.appts||[]).length ? [{ 接下來的掛號: data.appts }] : []), ...(data.visits || []).map(v => ({ 日期: v.date, 時間: v.time, 項目: v.title, 地點: v.place, 數值: v.metrics, 筆記: v.notes, 下次要問: v.next || undefined, 報告翻譯: (v.files||[]).filter(f => f.translation).map(f => f.name + '：\n' + f.translation), 給家人的說明: v.family || undefined }))];
-    const r = await fetch(c.url.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token }, body: JSON.stringify({ question: q, asker: $('asker').value.trim(), records }) });
+    const r = await fetch(c.url.replace(/\/$/, '') + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token }, body: JSON.stringify({ question: q, records }) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) { a.className = 'a'; a.textContent = j.answer; $('q').value = ''; $('quota').textContent = `全家今天還可以問 ${j.remaining} 題（每天 ${j.limit} 題）。`; }
+    if (r.ok) { a.className = 'a'; a.textContent = j.answer; $('q').value = ''; $('quota').textContent = `今天還可以問 ${j.remaining} 題（全家共用，每天 ${j.limit} 題）`; }
     else a.textContent = j.error === 'limit' ? '今天的 20 題已經問完了，明天再來問。' : j.error === 'unauthorized' ? '問答通行碼不對，請聯絡管理的家人。' : '暫時沒辦法回答，請稍後再試。';
   } catch { a.textContent = '連不上問答服務，請確認有網路後再試。'; }
   finally { $('askBtn').disabled = false; }
@@ -535,7 +552,7 @@ $('askBtn').onclick = async () => {
 
 /* ---------- online state ---------- */
 const net = () => { $('off').hidden = navigator.onLine; };
-addEventListener('online', () => { net(); if (data) update(true); if (view === 'ask') showQuota(); }); addEventListener('offline', net); net();
+addEventListener('online', () => { net(); if (data) update(true); if (!$('drawer').hidden) showQuota(); }); addEventListener('offline', net); net();
 
 start();
 }
