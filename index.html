@@ -110,6 +110,22 @@ main.wrap{padding-bottom:90px}
 #sumBtn{background:#f3effc;color:#5b3fa3;border:1px solid #cbbdf0;font-weight:700;border-radius:999px;padding:0 14px;margin-left:10px;min-height:36px;font-size:15px}
 .sumdlg{border:0;border-radius:16px;padding:0;width:min(640px,94vw);max-height:86vh;overflow:auto}.sumdlg::backdrop{background:rgb(0 0 0/.35)}.sumhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;position:sticky;top:0;background:#fff}.sumhead h2{font-size:20px;color:#5b3fa3;margin:0}.sumhead button{width:44px;padding:0}.sumdlg .md h4{color:#5b3fa3}
 .hrow{flex-wrap:nowrap}.hrow h1{white-space:nowrap;font-size:clamp(22px,6.4vw,28px)}.hicons{display:flex;gap:2px;flex:none}.ibtn{width:52px;min-height:52px;height:auto;padding:4px 0 2px;border:0;border-radius:12px;background:transparent;color:var(--main);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ibtn span{font-size:12px;font-weight:600;line-height:1}.ibtn.pri{background:transparent;color:var(--main);border:0}.ibtn:active,.ibtn[aria-pressed="true"]{background:rgb(46 139 87/.12)}
+
+/* ---- web app layout ---- */
+body{background:#f3f6f2}
+header{position:sticky;top:0;z-index:6;padding:calc(8px + env(safe-area-inset-top)) 0 8px;box-shadow:0 1px 0 rgb(0 0 0/.06)}
+header h1,.hrow h1{font-size:21px!important}
+#upd{font-size:12px;margin-top:-2px}
+main.wrap{padding:12px 12px calc(150px + env(safe-area-inset-bottom))!important}
+.sect h2{font-size:19px}
+.card{border:0!important;border-radius:16px!important;box-shadow:0 1px 3px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.03)}
+nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-around;gap:0;background:#fff;border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom));overflow:visible}
+nav.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;min-height:56px;border-radius:12px;background:transparent;color:#8a918c;font-size:11.5px;font-weight:600}
+nav.tabbar button[aria-selected=true]{color:var(--main);background:transparent}
+nav.tabbar button[aria-selected=true] svg{background:rgb(46 139 87/.12);border-radius:999px;padding:2px 12px;box-sizing:content-box}
+#fab{bottom:calc(76px + env(safe-area-inset-bottom))!important;min-height:48px!important}
+#drawer{z-index:9!important}#scrim{z-index:8!important}
+@media(min-width:760px){nav.tabbar{max-width:760px;margin:0 auto;border-radius:16px 16px 0 0}}
 </style>
 </head>
 <body>
@@ -131,7 +147,7 @@ main.wrap{padding-bottom:90px}
     <button class="ibtn pri" id="refresh" aria-label="更新" title="更新"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>更新</span></button>
   </div></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">看診歷程</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="treat">治療實施</button><button role="tab" data-v="tools">人工血管</button></nav>
+
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
@@ -167,6 +183,7 @@ main.wrap{padding-bottom:90px}
 </main>
 </div>
 
+<nav class="tabbar" role="tablist"><button role="tab" data-v="list" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>接下來</span></button><button role="tab" data-v="past"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg><span>看診歷程</span></button><button role="tab" data-v="reports"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>病理分析</span></button><button role="tab" data-v="treat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2l4 4M17 7l3-3M14.5 4.5l5 5L9 20H4v-5z"/><path d="M7.5 11.5l2 2M10.5 8.5l2 2"/></svg><span>治療實施</span></button><button role="tab" data-v="tools"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M8 3v3M16 3v3"/></svg><span>人工血管</span></button></nav>
 <button id="fab" aria-haspopup="dialog" aria-controls="drawer" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/></svg>問問題</button>
 <div id="scrim" hidden></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
