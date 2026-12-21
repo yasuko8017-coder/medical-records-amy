@@ -104,6 +104,7 @@ main.wrap{padding-bottom:90px}
 .rpt{margin-top:10px;padding:10px 12px;border:1px solid #ddd3f2;background:#faf8fe;border-radius:10px}.rpt.mini{padding:6px 12px}.rpt .kind{margin-right:6px}
 .linkish{background:none;border:0;color:var(--main);font-weight:700;padding:4px 0;min-height:36px;text-decoration:underline;cursor:pointer}
 .treat{background:#eef7f3;border-color:#cfe6da}.treat summary h3{color:#1f7a55}
+.next.md strong,.treat .md strong{color:#c0392b}
 </style>
 </head>
 <body>
@@ -398,7 +399,7 @@ function renderTreat(){
   bindThumbs($('v-treat')); bindReps($('v-treat'));
 }
 function renderList(){
-  const nt = data.notice?.text ? `<div class="notice"><h2>近期注意事項</h2><div class="md">${md(data.notice.text)}</div>${data.notice.updated ? `<div class="muted" style="margin-top:6px">更新於 ${esc(data.notice.updated)}</div>` : ''}</div>` : '';
+  const nt = false ? `<div class="notice"><h2>近期注意事項</h2><div class="md">${md(data.notice.text)}</div>${data.notice.updated ? `<div class="muted" style="margin-top:6px">更新於 ${esc(data.notice.updated)}</div>` : ''}</div>` : '';
   const up = (data.visits||[]).filter(v => ['upcoming','today'].includes(status(v))).sort((a,b) => when(a).localeCompare(when(b)));
   $('v-list').innerHTML = nt + `<div class="sect"><h2>接下來</h2></div>` + (up.map(card).join('') || '<div class="card muted">目前沒有接下來的行程。</div>');
   const past = sorted().filter(v => ['todo','done'].includes(status(v)) && !isTreat(v));
