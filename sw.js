@@ -1,10 +1,10 @@
 // 醫療紀錄 家人版：離線快取
-const SHELL = 'shell-v28';
+const SHELL = 'shell-v29';
 const IMG_CACHE = 'full-images';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -25,13 +25,14 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin || e.request.method !== 'GET') return;
 
   // 資料檔一律上網抓（由頁面自己存起來）
-  if (url.pathname.endsWith('/data.json')) return;
+  if (url.pathname.endsWith('/data.json') || /family-media-/.test(url.pathname)) return;
 
-  // 網頁本身：先用存的，背景再更新
+  // 網頁本身：有網路就抓最新的（最多等 4 秒），沒網路才用存的
   e.respondWith(caches.open(SHELL).then(async c => {
     const key = e.request.mode === 'navigate' ? 'index.html' : e.request;
     const hit = await c.match(key);
-    const net = fetch(e.request).then(r => { if (r.ok) c.put(key, r.clone()); return r; }).catch(() => hit);
-    return hit || net;
+    const net = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(key, r.clone()); return r; });
+    if (!hit) return net;
+    return Promise.race([net, new Promise((_, no) => setTimeout(no, 4000))]).catch(() => hit);
   }));
 });
