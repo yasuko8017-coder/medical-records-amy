@@ -77,7 +77,7 @@ svg text{fill:var(--mute);font-size:12px}
 <header><div class="wrap">
   <div class="row"><h1>醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh">更新</button></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="ask">問問題</button><button role="tab" data-v="set">設定</button><button role="tab" data-v="tools">常用工具</button></nav>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="ask">問問題</button><button role="tab" data-v="set">設定</button><button role="tab" data-v="tools">人工血管</button></nav>
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
@@ -295,7 +295,7 @@ function renderTools(){
     <h2 style="font-size:19px">${esc(t.title)}</h2>
     ${t.text ? `<div class="md">${md(t.text)}</div>` : ''}
     ${(t.images||[]).filter(m => /^data:image\//.test(m.src)).map((m, j) => `<button class="toolimg" data-i="${i}" data-j="${j}" aria-label="放大${esc(m.name)}" style="display:block;width:100%;padding:0;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff"><img src="${esc(m.src)}" alt="${esc(m.name)}" style="width:100%;display:block"></button><div class="muted" style="margin-top:2px">${esc(m.name)}</div>`).join('')}
-  </div>`).join('') : '<div class="card">還沒有常用工具。</div>';
+  </div>`).join('') : '<div class="card">還沒有資料，請管理者發佈後按「更新」。</div>';
   document.querySelectorAll('.toolimg').forEach(b => b.onclick = () => { const m = T[b.dataset.i].images[b.dataset.j];
     $('vtitle').textContent = m.name; $('vopen').hidden = true; $('vnote').textContent = ''; $('vimg').onerror = null; $('vimg').src = m.src; $('viewer').hidden = false; });
 }
