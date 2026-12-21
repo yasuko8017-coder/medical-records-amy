@@ -13,10 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 .github/scripts/sync.py
-      - name: commit
+      - name: sync
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" site
+          cd site
+          python3 .github/scripts/sync.py
           git config user.name "family-sync"
           git config user.email "family-sync@users.noreply.github.com"
           git add -A
