@@ -100,6 +100,7 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
 #q{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
 .quota{background:var(--soft);color:var(--main);font-weight:700;border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-size:16px}
 main.wrap{padding-bottom:90px}
+.total{background:#f6f3fc;border-color:#ddd3f2}.total summary{cursor:pointer;list-style:none}.total summary::-webkit-details-marker{display:none}.total summary h3{font-size:19px;color:#5b3fa3}.total summary h3::after{content:" ▾";font-size:14px}.total:not([open]) summary h3::after{content:" ▸"}.total .md h4{color:#5b3fa3}
 </style>
 </head>
 <body>
@@ -123,7 +124,7 @@ main.wrap{padding-bottom:90px}
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
   <section id="v-past" hidden><div class="sect"><h2>過去紀錄</h2></div><div id="pastList"></div></section>
-  <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
+  <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
   <section id="v-cal" hidden>
     <div class="sect"><h2 id="calTitle">行事曆</h2><span class="sp"></span><div class="seg" role="group" aria-label="顯示方式"><button id="calM" aria-pressed="true">月</button><button id="calW" aria-pressed="false">週</button></div></div>
     <div class="row" style="margin-bottom:10px"><button id="calPrev" aria-label="上一個">‹</button><button id="calToday">今天</button><button id="calNext" aria-label="下一個">›</button></div>
@@ -383,6 +384,8 @@ const isReport = v => typesOf(v).includes('檢查') || (v.files || []).some(f =>
 let repFilter = '全部';
 function repSummary(v){ const m = (v.notes || '').match(/###\s*報告重點\s*\n([\s\S]*?)(\n###|$)/); const lines = (m ? m[1] : '').split('\n').filter(l => /^\s*[-*•]/.test(l)).slice(0, 4); return lines.length ? lines.join('\n') : briefOf(v); }
 function renderReports(){
+  const t = data.reportSummary;
+  $('repTotal').innerHTML = t?.text ? `<details class="card total" open><summary><h3>目前所有報告的總結</h3><span class="muted">Claude 整理，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
   const all = sorted().filter(isReport);
   const kinds = ['全部', ...REP_KINDS.map(k => k.key), '其他'].filter(k => k === '全部' || all.some(v => repKind(v).key === k));
   if (!kinds.includes(repFilter)) repFilter = '全部';
