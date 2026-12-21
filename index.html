@@ -103,6 +103,7 @@ main.wrap{padding-bottom:90px}
 .total{background:#f6f3fc;border-color:#ddd3f2}.total summary{cursor:pointer;list-style:none}.total summary::-webkit-details-marker{display:none}.total summary h3{font-size:19px;color:#5b3fa3}.total summary h3::after{content:" ▾";font-size:14px}.total:not([open]) summary h3::after{content:" ▸"}.total .md h4{color:#5b3fa3}
 .rpt{margin-top:10px;padding:10px 12px;border:1px solid #ddd3f2;background:#faf8fe;border-radius:10px}.rpt.mini{padding:6px 12px}.rpt .kind{margin-right:6px}
 .linkish{background:none;border:0;color:var(--main);font-weight:700;padding:4px 0;min-height:36px;text-decoration:underline;cursor:pointer}
+.treat{background:#eef7f3;border-color:#cfe6da}.treat summary h3{color:#1f7a55}
 </style>
 </head>
 <body>
@@ -120,13 +121,16 @@ main.wrap{padding-bottom:90px}
 <header><div class="wrap">
   <div class="row"><h1>Amy 醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>更新</button></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">過去紀錄</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="cal">行事曆</button><button role="tab" data-v="tools">人工血管</button><button role="tab" data-v="set">設定</button></nav>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">過去紀錄</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="treat">治療實施</button><button role="tab" data-v="cal">行事曆</button><button role="tab" data-v="tools">人工血管</button><button role="tab" data-v="set">設定</button></nav>
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
   <section id="v-past" hidden><div class="sect"><h2>過去紀錄</h2></div><div id="pastList"></div></section>
   <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
+  <section id="v-treat" hidden><div class="sect"><h2>治療實施</h2></div><div id="treatPlan"></div>
+    <h3 style="font-size:18px;margin:18px 0 8px">接下來的治療</h3><div id="treatUp"></div>
+    <h3 style="font-size:18px;margin:18px 0 8px">做過的治療</h3><div id="treatPast"></div></section>
   <section id="v-cal" hidden>
     <div class="sect"><h2 id="calTitle">行事曆</h2><span class="sp"></span><div class="seg" role="group" aria-label="顯示方式"><button id="calM" aria-pressed="true">月</button><button id="calW" aria-pressed="false">週</button></div></div>
     <div class="row" style="margin-bottom:10px"><button id="calPrev" aria-label="上一個">‹</button><button id="calToday">今天</button><button id="calNext" aria-label="下一個">›</button></div>
@@ -381,11 +385,23 @@ function card(v){
     ${body}${fileBits(v)}${reportBlock(v)}</div>`;
 }
 function bindThumbs(root){ root.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => openViewer(b.dataset.v, b.dataset.f)); }
+
+const isTreat = v => typesOf(v).includes('治療');
+function renderTreat(){
+  const p = data.treatmentPlan;
+  $('treatPlan').innerHTML = p?.text ? `<details class="card total treat" open><summary><h3>治療計畫</h3><span class="muted">AI解析，以醫師說明為準${p.updated ? '・更新於 ' + esc(p.updated) : ''}</span></summary><div class="md">${md(p.text)}</div></details>` : '';
+  const t = (data.visits||[]).filter(isTreat);
+  const up = t.filter(v => ['upcoming','today'].includes(status(v))).sort((a,b) => when(a).localeCompare(when(b)));
+  const past = t.filter(v => !['upcoming','today'].includes(status(v))).sort((a,b) => when(b).localeCompare(when(a)));
+  $('treatUp').innerHTML = up.map(card).join('') || '<div class="card muted">目前沒有排定的治療。</div>';
+  $('treatPast').innerHTML = past.map(card).join('') || '<div class="card muted">還沒有治療紀錄。</div>';
+  bindThumbs($('v-treat')); bindReps($('v-treat'));
+}
 function renderList(){
   const nt = data.notice?.text ? `<div class="notice"><h2>近期注意事項</h2><div class="md">${md(data.notice.text)}</div>${data.notice.updated ? `<div class="muted" style="margin-top:6px">更新於 ${esc(data.notice.updated)}</div>` : ''}</div>` : '';
   const up = (data.visits||[]).filter(v => ['upcoming','today'].includes(status(v))).sort((a,b) => when(a).localeCompare(when(b)));
   $('v-list').innerHTML = nt + `<div class="sect"><h2>接下來</h2></div>` + (up.map(card).join('') || '<div class="card muted">目前沒有接下來的行程。</div>');
-  const past = sorted().filter(v => ['todo','done'].includes(status(v)));
+  const past = sorted().filter(v => ['todo','done'].includes(status(v)) && !isTreat(v));
   $('pastList').innerHTML = past.map(card).join('') || '<div class="card muted">還沒有紀錄。</div>';
   bindThumbs($('v-list')); bindThumbs($('pastList')); bindReps($('v-list')); bindReps($('pastList'));
 }
@@ -460,8 +476,8 @@ function renderDayList(){
 }
 function goTo(id){
   const v = (data.visits||[]).find(x => x.id === id); if (!v) return;
-  const tab = ['upcoming','today'].includes(status(v)) ? 'list' : 'past'; showView(tab);
-  const el = document.getElementById('c-' + id); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+  const tab = isTreat(v) && !['upcoming','today'].includes(status(v)) ? 'treat' : (['upcoming','today'].includes(status(v)) ? 'list' : 'past'); showView(tab);
+  const el = $('v-' + tab).querySelector('[id="c-' + id + '"]'); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
 }
 function bindOpen(root){ root.querySelectorAll('[data-open]').forEach(c => { const go = () => goTo(c.dataset.open); c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter') go(); }; }); }
 function renderWeek(){
@@ -490,7 +506,7 @@ $('calToday').onclick = () => { calRef = new Date(); calSel = today(); renderCal
 function render(){
   const d = new Date(data.updated);
   $('upd').textContent = '最後更新：' + d.toLocaleString('zh-TW', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
-  renderList(); renderReports(); renderCal(); renderTools();
+  renderList(); renderReports(); renderTreat(); renderCal(); renderTools();
 }
 function briefOf(v){
   if ((v.brief || '').trim()) return v.brief;
@@ -527,7 +543,7 @@ async function openViewer(vid, fid){
 $('vclose').onclick = () => { $('viewer').hidden = true; $('vimg').removeAttribute('src'); };
 
 /* ---------- tabs & trend ---------- */
-const VIEWS = ['list','past','reports','cal','tools','trend','set'];
+const VIEWS = ['list','past','reports','treat','cal','tools','trend','set'];
 function showView(v){
   view = v; document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v));
   VIEWS.forEach(x => $('v-'+x).hidden = x !== v); window.scrollTo(0, 0);
