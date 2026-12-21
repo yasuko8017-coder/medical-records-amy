@@ -101,6 +101,8 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
 .quota{background:var(--soft);color:var(--main);font-weight:700;border-radius:10px;padding:8px 12px;margin:4px 0 10px;font-size:16px}
 main.wrap{padding-bottom:90px}
 .total{background:#f6f3fc;border-color:#ddd3f2}.total summary{cursor:pointer;list-style:none}.total summary::-webkit-details-marker{display:none}.total summary h3{font-size:19px;color:#5b3fa3}.total summary h3::after{content:" ▾";font-size:14px}.total:not([open]) summary h3::after{content:" ▸"}.total .md h4{color:#5b3fa3}
+.rpt{margin-top:10px;padding:10px 12px;border:1px solid #ddd3f2;background:#faf8fe;border-radius:10px}.rpt.mini{padding:6px 12px}.rpt .kind{margin-right:6px}
+.linkish{background:none;border:0;color:var(--main);font-weight:700;padding:4px 0;min-height:36px;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -208,7 +210,7 @@ async function openData(pkg, key){
   try {
     const map = {};
     for (const p of await getParts(d.media)) { try { Object.assign(map, await decrypt(p, key)); } catch {} }
-    for (const v of d.visits || []) for (const f of v.files || []) if (map['t:' + f.id]) f.thumb = map['t:' + f.id];
+    for (const v of [...(d.visits || []), ...(d.reports || [])]) for (const f of v.files || []) if (map['t:' + f.id]) f.thumb = map['t:' + f.id];
     for (const t of d.tools || []) if (t.imageIds) t.images = t.imageIds.filter(x => map[x.id]).map(x => ({ name: x.name, src: map[x.id] }));
     const keep = new Set((d.media || []).map(m => 'media:' + m.name));
     kv('readwrite', s => s.getAllKeys()).then(ks => (ks || []).forEach(k => { if (String(k).startsWith('media:') && !keep.has(k)) kv('readwrite', s => s.delete(k)).catch(() => {}); })).catch(() => {});
@@ -349,6 +351,21 @@ const placeOf = v => v.place || '';
 const fileBits = v => `${(v.files||[]).some(f => f.kind !== 'audio') ? `<div class="thumbs">${v.files.filter(f => f.kind !== 'audio').map(f => `<button data-v="${esc(v.id)}" data-f="${esc(f.id)}" aria-label="看${esc(f.name)}">${f.thumb && /^data:image\//.test(f.thumb) ? `<img src="${esc(f.thumb)}" alt="">` : `<span class="muted">${f.kind==='pdf'?'PDF':'照片'}</span>`}</button>`).join('')}</div>` : ''}
   ${(v.files||[]).filter(f => f.kind === 'audio').map(f => /^https:\/\//.test(f.open) ? `<div><a class="aud" href="${esc(f.open)}" target="_blank" rel="noopener">▶ 播放錄音：${esc(f.name)}</a> <span class="muted">（需要網路）</span></div>` : '').join('')}`;
 const trBits = v => (v.files||[]).filter(f => f.translation).map(f => `<details class="tr"><summary>報告中文翻譯：${esc(f.name)}</summary><div class="md">${md(f.translation)}</div></details>`).join('');
+
+const REPS = () => data?.reports || [];
+const vDate = id => (data.visits || []).find(v => v.id === id)?.date || '';
+const repColor = k => (REP_KINDS.find(x => x.key === k) || { color: '#6b717c' }).color;
+const repLabel = k => (REP_KINDS.find(x => x.key === k) || { label: k || '其他' }).label;
+function reportBlock(v){
+  const got = REPS().filter(r => r.explainVisit === v.id), ex = REPS().filter(r => r.examVisit === v.id);
+  return got.map(r => `<div class="rpt"><div class="row"><span class="kind" style="background:${repColor(r.kind)}">${esc(repLabel(r.kind))}</span><b>這次拿到的報告：${esc(r.title)}</b></div>
+      <div class="muted">檢查日 ${esc(r.examDate||'')}${r.reportDate ? '・出報告 ' + esc(r.reportDate) : ''}</div>
+      ${trBits(r)}${fileBits(r)}
+      <button class="linkish" data-rep="${esc(r.id)}">看報告重點和白話說明 →</button></div>`).join('')
+    + ex.map(r => `<div class="rpt mini"><span class="muted">報告：</span><button class="linkish" data-rep="${esc(r.id)}">${esc(r.title)} →</button>${r.explainVisit ? `<span class="muted">（${esc(vDate(r.explainVisit).slice(5))} 門診說明）</span>` : ''}</div>`).join('');
+}
+function goReport(id){ showView('reports'); setTimeout(() => { const el = document.getElementById('r-' + id); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); } }, 60); }
+function bindReps(root){ root.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => goReport(b.dataset.rep)); }
 function card(v){
   const st = status(v), pre = st === 'upcoming' || st === 'today';
   let body;
@@ -361,7 +378,7 @@ function card(v){
     ${v.title && !TYPES.includes(v.title) ? `<h3 style="font-size:18px;margin-top:4px">${esc(v.title)}</h3>` : ''}
     ${placeOf(v) ? `<div class="muted">${esc(placeOf(v))}</div>` : ''}
     ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
-    ${body}${fileBits(v)}</div>`;
+    ${body}${fileBits(v)}${reportBlock(v)}</div>`;
 }
 function bindThumbs(root){ root.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => openViewer(b.dataset.v, b.dataset.f)); }
 function renderList(){
@@ -370,7 +387,7 @@ function renderList(){
   $('v-list').innerHTML = nt + `<div class="sect"><h2>接下來</h2></div>` + (up.map(card).join('') || '<div class="card muted">目前沒有接下來的行程。</div>');
   const past = sorted().filter(v => ['todo','done'].includes(status(v)));
   $('pastList').innerHTML = past.map(card).join('') || '<div class="card muted">還沒有紀錄。</div>';
-  bindThumbs($('v-list')); bindThumbs($('pastList'));
+  bindThumbs($('v-list')); bindThumbs($('pastList')); bindReps($('v-list')); bindReps($('pastList'));
 }
 /* reports */
 const REP_KINDS = [
@@ -386,19 +403,21 @@ function repSummary(v){ const m = (v.notes || '').match(/###\s*報告重點\s*\n
 function renderReports(){
   const t = data.reportSummary;
   $('repTotal').innerHTML = t?.text ? `<details class="card total" open><summary><h3>目前所有報告的總結</h3><span class="muted">Claude 整理，以醫師說明為準${t.updated ? '・更新於 ' + esc(t.updated) : ''}</span></summary><div class="md">${md(t.text)}</div></details>` : '';
-  const all = sorted().filter(isReport);
-  const kinds = ['全部', ...REP_KINDS.map(k => k.key), '其他'].filter(k => k === '全部' || all.some(v => repKind(v).key === k));
+  const all = [...REPS()].sort((a,b) => (b.examDate||'').localeCompare(a.examDate||''));
+  const kinds = ['全部', ...REP_KINDS.map(k => k.key), '其他'].filter(k => k === '全部' || all.some(r => (r.kind||'其他') === k));
   if (!kinds.includes(repFilter)) repFilter = '全部';
-  $('repFilter').innerHTML = kinds.map(k => `<button data-k="${esc(k)}" aria-pressed="${k === repFilter}">${esc(k === '全部' ? `全部（${all.length}）` : (REP_KINDS.find(x => x.key === k)?.label || k))}</button>`).join('');
+  $('repFilter').innerHTML = kinds.map(k => `<button data-k="${esc(k)}" aria-pressed="${k === repFilter}">${esc(k === '全部' ? `全部（${all.length}）` : repLabel(k))}</button>`).join('');
   $('repFilter').querySelectorAll('button').forEach(b => b.onclick = () => { repFilter = b.dataset.k; renderReports(); });
-  const list = all.filter(v => repFilter === '全部' || repKind(v).key === repFilter);
-  $('repList').innerHTML = list.length ? list.map(v => { const k = repKind(v), sm = repSummary(v); return `<div class="card rep">
-      <div class="row"><span class="kind" style="background:${k.color}">${esc(k.label)}</span><span class="date">${esc(v.date)}</span></div>
-      <h3>${esc(v.title || typesOf(v).join('＋'))}</h3>
-      ${placeOf(v) ? `<div class="muted">${esc(placeOf(v))}</div>` : ''}
-      ${sm ? `<div class="sum md">${md(sm)}</div>` : ''}
-      ${v.notes ? `<details class="tr more"><summary>看詳細內容</summary><div class="md">${md(v.notes)}</div></details>` : ''}
-      ${trBits(v)}${fileBits(v)}</div>`; }).join('') : '<div class="card muted">還沒有報告。</div>';
+  const list = all.filter(r => repFilter === '全部' || (r.kind||'其他') === repFilter);
+  $('repList').innerHTML = list.length ? list.map(r => { const det = [r.explain ? `<h4>白話說明（Claude 整理，以醫師說明為準）</h4><div class="md">${md(r.explain)}</div>` : '', r.notes ? `<div class="md">${md(r.notes)}</div>` : '', r.next ? `<div class="next md"><b>可以問醫生</b>${md(r.next)}</div>` : ''].join('');
+    return `<div class="card rep" id="r-${esc(r.id)}">
+      <div class="row"><span class="kind" style="background:${repColor(r.kind)}">${esc(repLabel(r.kind))}</span><span class="date">${esc(r.reportDate || r.examDate || '')}</span></div>
+      <h3>${esc(r.title)}</h3>
+      <div class="muted">${esc(r.place || '')}</div>
+      <div class="muted">檢查日 ${esc(r.examDate||'')}${r.explainVisit ? `・${esc(vDate(r.explainVisit))} 門診說明` : ''}</div>
+      ${r.summary ? `<div class="sum md">${md(r.summary)}</div>` : ''}
+      ${det ? `<details class="tr more"><summary>看白話說明和詳細內容</summary>${det}</details>` : ''}
+      ${trBits(r)}${fileBits(r)}</div>`; }).join('') : '<div class="card muted">還沒有報告。</div>';
   bindThumbs($('repList'));
 }
 /* calendar */
@@ -496,8 +515,8 @@ function outOfRangeNote(){
 
 /* ---------- viewer ---------- */
 async function openViewer(vid, fid){
-  const v = data.visits.find(x => x.id === vid), f = v?.files.find(x => x.id === fid); if (!f) return;
-  $('vtitle').textContent = v.date + ' ' + f.name;
+  const v = data.visits.find(x => x.id === vid) || (data.reports || []).find(x => x.id === vid), f = v?.files.find(x => x.id === fid); if (!f) return;
+  $('vtitle').textContent = (v.date || v.examDate || '') + ' ' + f.name;
   if (/^https:\/\//.test(f.open)) { $('vopen').href = f.open; $('vopen').hidden = !navigator.onLine; } else $('vopen').hidden = true;
   const cached = f.full && await isCached(f.full);
   if (f.full && (navigator.onLine || cached)) { $('vimg').src = f.full; $('vnote').textContent = ''; }
