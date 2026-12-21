@@ -131,12 +131,12 @@ main.wrap{padding-bottom:90px}
     <button class="ibtn pri" id="refresh" aria-label="更新" title="更新"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </div></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">過去紀錄</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="treat">治療實施</button><button role="tab" data-v="tools">人工血管</button></nav>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">接下來</button><button role="tab" data-v="past">看診歷程</button><button role="tab" data-v="reports">病理分析</button><button role="tab" data-v="treat">治療實施</button><button role="tab" data-v="tools">人工血管</button></nav>
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
-  <section id="v-past" hidden><div class="sect"><h2>過去紀錄</h2></div><div id="pastList"></div></section>
+  <section id="v-past" hidden><div class="sect"><h2>看診歷程</h2></div><div id="pastList"></div></section>
   <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2><button id="sumBtn">報告總結</button></div><div id="repPending"></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
   <section id="v-treat" hidden><div class="sect"><h2>治療實施</h2></div><div id="treatPlan"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">接下來的治療</h3><div id="treatUp"></div>
