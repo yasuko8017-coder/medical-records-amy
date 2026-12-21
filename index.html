@@ -69,7 +69,7 @@ svg text{fill:var(--mute);font-size:12px}
   <p class="muted">請輸入密碼。為了保護資料，每次打開都要輸入。</p>
   <form id="pwForm"><input id="pw" type="password" autocomplete="current-password" placeholder="密碼" aria-label="密碼">
   <div class="row" style="margin-top:12px"><button class="pri" style="flex:1">打開</button></div></form>
-  <p id="pwMsg" class="muted" role="status"></p>
+  <p id="pwMsg" role="status" style="color:#b44a2c;font-weight:600;font-size:16px;line-height:1.5"></p>
 </section>
 
 <div id="app" hidden>
@@ -149,7 +149,7 @@ async function fetchPkg(){
     try { const r = await fetch(src + (src.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
   }
   const r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw new Error(r.status === 404 ? '還沒有上傳資料' : '下載失敗');
+  if (!r.ok) throw new Error(r.status === 404 ? '⚠️ 家人版還沒有資料。請管理者先在「醫療紀錄管理」的「家人版」分頁按「發佈」，再回來輸入密碼。' : '下載失敗，請確認網路後再試。');
   return await r.json();
 }
 function rememberSource(){ const u = data?.source?.url; if (u && /^https:\/\//.test(u)) put('source', u).catch(() => {}); }
