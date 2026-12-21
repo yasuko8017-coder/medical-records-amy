@@ -77,11 +77,12 @@ svg text{fill:var(--mute);font-size:12px}
 <header><div class="wrap">
   <div class="row"><h1>醫療紀錄</h1><span class="sp"></span><button class="pri" id="refresh">更新</button></div>
   <div id="upd"></div>
-  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="trend">趨勢</button><button role="tab" data-v="ask">問問題</button><button role="tab" data-v="set">設定</button></nav>
+  <nav role="tablist"><button role="tab" data-v="list" aria-selected="true">紀錄</button><button role="tab" data-v="tools">常用工具</button><button role="tab" data-v="ask">問問題</button><button role="tab" data-v="set">設定</button></nav>
 </div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
+  <section id="v-tools" hidden><div id="toolList"></div></section>
   <section id="v-trend" hidden>
     <select id="mSel" aria-label="選擇項目" style="margin-top:4px"></select>
     <div class="card" style="margin-top:12px"><svg id="chart" width="100%" height="240" role="img" aria-label="趨勢圖"></svg><div id="mTable"></div></div>
@@ -280,12 +281,23 @@ function render(){
     </div>`).join('') : '<div class="card">還沒有任何紀錄。</div>');
   document.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => openViewer(b.dataset.v, b.dataset.f));
   outOfRangeNote();
-  fillSel(); if (view === 'trend') drawTrend();
+  fillSel(); renderTools(); if (view === 'trend') drawTrend();
 }
 function briefOf(v){
   if ((v.brief || '').trim()) return v.brief;
   const n = v.notes || ''; const m = n.match(/###\s*報告重點\s*\n([\s\S]*?)(\n###|$)/) || n.match(/###[^\n]*\n([\s\S]*?)(\n###|$)/) || [null, n];
   return (m[1] || '').split('\n').filter(l => /^\s*[-*•]|^\s*\d+[.)、]/.test(l) && !/^\s{2,}/.test(l)).slice(0, 3).join('\n');
+}
+
+function renderTools(){
+  const T = data?.tools || [];
+  $('toolList').innerHTML = T.length ? T.map((t, i) => `<div class="card">
+    <h2 style="font-size:19px">${esc(t.title)}</h2>
+    ${t.text ? `<div class="md">${md(t.text)}</div>` : ''}
+    ${(t.images||[]).filter(m => /^data:image\//.test(m.src)).map((m, j) => `<button class="toolimg" data-i="${i}" data-j="${j}" aria-label="放大${esc(m.name)}" style="display:block;width:100%;padding:0;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff"><img src="${esc(m.src)}" alt="${esc(m.name)}" style="width:100%;display:block"></button><div class="muted" style="margin-top:2px">${esc(m.name)}</div>`).join('')}
+  </div>`).join('') : '<div class="card">還沒有常用工具。</div>';
+  document.querySelectorAll('.toolimg').forEach(b => b.onclick = () => { const m = T[b.dataset.i].images[b.dataset.j];
+    $('vtitle').textContent = m.name; $('vopen').hidden = true; $('vnote').textContent = ''; $('vimg').onerror = null; $('vimg').src = m.src; $('viewer').hidden = false; });
 }
 function outOfRangeNote(){
   const any = (data.visits||[]).some(v => (v.metrics||[]).some(outOfRange));
@@ -309,7 +321,7 @@ $('vclose').onclick = () => { $('viewer').hidden = true; $('vimg').removeAttribu
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   view = b.dataset.v;
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
-  ['list','trend','ask','set'].forEach(x => $('v-'+x).hidden = x !== view);
+  ['list','tools','trend','ask','set'].forEach(x => $('v-'+x).hidden = x !== view);
   if (view === 'trend') drawTrend(); if (view === 'set') showUsage(); if (view === 'ask') showQuota();
 });
 function fillSel(){
