@@ -1,6 +1,6 @@
 {
-  "name": "醫療紀錄",
-  "short_name": "醫療紀錄",
+  "name": "Amy 醫療紀錄",
+  "short_name": "Amy 醫療紀錄",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
