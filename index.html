@@ -221,6 +221,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 .hicons{gap:0!important}.ibtn{width:44px!important}
 .hlogo{background:transparent!important;box-shadow:none!important;width:36px!important;height:36px!important}.hlogo svg{width:36px!important;height:36px!important}.lockhero .logo{background:rgb(255 255 255/.14)!important;box-shadow:none!important}.lockhero .logo svg{width:80px;height:80px}
 .hlogo{background:#fff!important;border-radius:50%!important;width:38px!important;height:38px!important;box-shadow:0 1px 4px rgb(0 0 0/.18)!important;overflow:hidden}.hlogo img{width:34px;height:34px;display:block}.lockhero .logo{background:#fff!important;box-shadow:0 6px 18px rgb(0 0 0/.15)!important;width:108px!important;height:108px!important}.lockhero .logo img{width:96px;height:96px;display:block}
+.swrow{display:flex;align-items:center;gap:14px;cursor:pointer}.swrow>span{flex:1}#offSw{min-height:0!important;padding:0!important;border:0!important;max-width:52px;height:30px!important;appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;border-radius:99px;background:#cfd8d2;position:relative;transition:background .2s;margin:0;cursor:pointer}#offSw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:left .2s}#offSw:checked{background:var(--main)}#offSw:checked::after{left:25px}
 </style>
 </head>
 <body>
@@ -270,14 +271,17 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
   </section>
   <section id="v-set" hidden>
     <div class="card">
+      <label class="swrow"><span><h3 style="margin:0">離線閱讀</h3><span class="muted" style="display:block;font-size:13px;margin-top:2px">把資料存在這支手機，沒網路也能看、不用每次輸入密碼。手機空間不夠可以關掉，關掉後每次都要連網、輸入密碼。</span></span><input type="checkbox" id="offSw" role="switch"></label>
+    </div>
+    <div class="card" id="keepCard">
       <h3>離線保存清晰版報告</h3>
       <p class="muted">縮圖一定會存在手機裡。清晰版比較佔空間，只保存最近幾次的；更早的要有網路才看得清楚。</p>
       <select id="keep" aria-label="保存幾次"><option value="0">不保存</option><option value="1">最近 1 次</option><option value="2">最近 2 次</option><option value="3">最近 3 次</option><option value="5">最近 5 次</option></select>
       <p class="muted" id="usage"></p>
     </div>
     <div class="card">
-      <h3>密碼</h3>
-      <p class="muted">這支手機不會記住密碼，每次打開都要輸入；離開 app 超過 5 分鐘也會自動上鎖。如果手機要給別人用，可以把存在手機裡的紀錄全部清掉。</p>
+      <h3>安全</h3>
+      <p class="muted">這支手機不會記住密碼。離開 app 超過 5 分鐘會自動回到首頁。手機如果要給別人用，請先把存在手機裡的資料全部清掉。</p>
       <div class="row"><button id="lockNow">立刻上鎖</button><button id="forget">清除這支手機上的資料</button></div>
     </div>
   </section>
@@ -320,6 +324,14 @@ async function kv(mode, fn){ const d = await idb; return new Promise((ok, no) =>
 const get = k => kv('readonly', s => s.get(k));
 const put = (k, v) => kv('readwrite', s => s.put(v, k));
 const clearAll = () => kv('readwrite', s => s.clear());
+let OFFLINE = true;
+const offlineOn = async () => (await get('offline').catch(() => null)) !== false;
+const store = (k, v) => OFFLINE ? put(k, v) : Promise.resolve();
+async function dropOffline(){
+  const keys = await kv('readonly', s => s.getAllKeys()).catch(() => []);
+  for (const k of keys || []) if (k === 'pkg' || k === 'offkey' || k === 'pkgAt' || String(k).startsWith('media:')) await kv('readwrite', s => s.delete(k)).catch(() => {});
+  try { await caches.delete(IMG_CACHE); } catch {}
+}
 
 /* ---------- crypto ---------- */
 const fromB64 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
@@ -335,7 +347,7 @@ async function getParts(list){
     if (!/^family-media-[\w-]+\.json$/.test(m.name || '')) continue;
     let p = await get('media:' + m.name).catch(() => null);
     if (!p && navigator.onLine) {
-      try { const r = await fetch(m.name + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { p = await r.json(); await put('media:' + m.name, p); } } catch {}
+      try { const r = await fetch(m.name + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { p = await r.json(); await store('media:' + m.name, p); } } catch {}
     }
     if (p) out.push(p);
   }
@@ -374,7 +386,7 @@ function rememberSource(){ const u = data?.source?.url; if (u && /^https:\/\//.t
 let memKey = null, pending = null;
 async function openWith(pkg){
   if (memKey && memKey.id === keyId(pkg)) {
-    try { data = await openData(pkg, memKey.key); await put('pkg', pkg); await put('pkgAt', Date.now()); return true; } catch {}
+    try { data = await openData(pkg, memKey.key); await store('pkg', pkg); await store('pkgAt', Date.now()); return true; } catch {}
   }
   return false;
 }
@@ -416,7 +428,7 @@ $('pwForm').onsubmit = async e => {
     const key = await deriveKey($('pw').value, pending);
     data = await openData(pending, key);
     memKey = { id: keyId(pending), key }; rememberSource(); mode = 'sync';
-    await put('pkg', pending); await put('offkey', { id: keyId(pending), key }); await put('pkgAt', Date.now());
+    await store('pkg', pending); await store('offkey', { id: keyId(pending), key }); await store('pkgAt', Date.now());
     await markChecked(); $('pw').value = ''; pending = null; loading(false); showApp();
     if (navigator.onLine) update(true);
   } catch { loading(false); $('pwMsg').textContent = '密碼不對，請再試一次。'; }
@@ -446,6 +458,7 @@ $('refresh').onclick = () => { if (mode === 'offline') { lock('同步更新需�
 /* ---------- offline full images ---------- */
 async function keepN(){ return (await get('keep')) ?? 2; }
 async function syncImages(){
+  if (!OFFLINE) return;
   if (!navigator.onLine || !data || !('caches' in window)) return;
   const n = await keepN();
   const want = new Set(sortedVisits().slice(0, n).flatMap(v => (v.files||[]).map(f => f.full).filter(Boolean)));
@@ -458,6 +471,18 @@ async function isCached(u){ try { return !!(await (await caches.open(IMG_CACHE))
 async function showUsage(){
   try { const e = await navigator.storage.estimate(); $('usage').textContent = `這個 app 目前用了手機約 ${(e.usage/1e6).toFixed(1)} MB。`; } catch {}
 }
+async function initOfflineSw(){ OFFLINE = await offlineOn(); $('offSw').checked = OFFLINE; $('keepCard').hidden = !OFFLINE; }
+$('offSw').onchange = async () => {
+  if (!$('offSw').checked) {
+    if (!confirm('關掉離線閱讀後，會刪掉存在這支手機的醫療資料和圖片。之後每次打開都要連網路、輸入密碼。確定要關掉嗎？')) { $('offSw').checked = true; return; }
+    OFFLINE = false; await put('offline', false); await dropOffline(); $('keepCard').hidden = true; showUsage();
+  } else {
+    OFFLINE = true; await put('offline', true); $('keepCard').hidden = false;
+    if (memKey) await put('offkey', { id: memKey.id, key: memKey.key });
+    if (data) { try { await update(true); } catch {} syncImages(); }
+  }
+};
+initOfflineSw();
 $('keep').onchange = async () => { await put('keep', +$('keep').value); syncImages(); };
 $('forget').onclick = async () => {
   await clearAll(); try { await caches.delete(IMG_CACHE); } catch {}
