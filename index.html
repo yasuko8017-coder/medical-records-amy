@@ -184,6 +184,25 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 .bigbtn .bt{display:flex;flex-direction:column;gap:2px;flex:1;font-size:inherit!important;color:var(--ink)!important}.bigbtn .bt>span{font-size:13px!important;color:var(--mute)!important}.bigbtn b{font-size:18px!important;color:var(--ink)}.bigbtn span{font-size:13px!important;color:var(--mute);opacity:1!important}.bigbtn small{font-size:12px!important;color:var(--main);opacity:1!important;font-weight:600}
 .syncbox{box-shadow:0 4px 18px rgb(16 40 28/.08)!important}.synct{font-size:17px!important}
 .or{font-size:13px;margin:12px 0!important}
+.prog{padding:16px!important}
+.pg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pg-name{font-size:17px;font-weight:800;color:#1f2a24}.pg-sub{font-size:13px;color:#6b7670;margin-top:2px}
+.pg-big{display:flex;align-items:baseline;gap:4px;color:#d9732c;white-space:nowrap}.pg-big b{font-size:34px;line-height:1;font-weight:800}.pg-big span{font-size:14px;color:#6b7670;font-weight:600}
+.pg-bar{height:8px;border-radius:99px;background:#edf1ee;margin:12px 0 6px;overflow:hidden}.pg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2e8b57,#d9732c)}
+.pg-head{font-size:14px;font-weight:700;color:#1f2a24}.pg-head span{font-weight:500;color:#6b7670}
+.pg-steps{list-style:none;margin:30px 0 4px;padding:0;display:grid;grid-template-columns:repeat(var(--n),1fr);position:relative}
+.pg-steps li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pg-steps li:not(:last-child)::after{content:"";position:absolute;top:15px;left:calc(50% + 16px);right:calc(-50% + 16px);height:3px;border-radius:2px;background:#dfe6e1}
+.pg-steps li.st-done:not(:last-child)::after{background:#2e8b57}
+.pg-steps .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;background:#fff;border:2px dashed #c3ccc6;color:#9aa39d;position:relative;z-index:1}
+.st-done .dot{background:#2e8b57;border:0;color:#fff}
+.st-now .dot{background:#d9732c;border:0;color:#fff;box-shadow:0 0 0 5px rgb(217 115 44/.2)}
+.st-sched .dot{border:2px solid #2e8b57;color:#2e8b57}
+.pg-lab{font-size:12px;font-weight:700;margin-top:6px;color:#9aa39d}.st-done .pg-lab{color:#2e8b57}.st-now .pg-lab{color:#d9732c}.st-sched .pg-lab{color:#2e8b57}
+.pg-date{font-size:11px;color:#6b7670;min-height:15px}
+.pg-flag{position:absolute;top:-24px;white-space:nowrap;font-size:11px;font-weight:700;background:#f3effc;color:#5b3fa3;border-radius:6px;padding:1px 6px}
+.pg-after{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:8px 10px;border-radius:10px;background:#f4f9f5;color:#1d6b45;font-size:14px;font-weight:700}
+.gcalbtn{display:inline-flex;align-items:center;margin-top:10px;padding:6px 12px;border-radius:999px;background:#eaf2fd;color:#2b5ea8;font-size:13px;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -218,7 +237,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
   <section id="v-list"></section>
   <section id="v-past" hidden><div class="sect"><h2>看診歷程</h2></div><div id="pastList"></div></section>
   <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2><button id="sumBtn">報告總結</button></div><div id="repPending"></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
-  <section id="v-treat" hidden><div class="sect"><h2>治療實施</h2></div><div id="treatPlan"></div>
+  <section id="v-treat" hidden><div class="sect"><h2>治療實施</h2></div><div id="treatProg"></div><div id="treatPlan"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">接下來的治療</h3><div id="treatUp"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">做過的治療</h3><div id="treatPast"></div></section>
   <section id="v-cal" hidden>
@@ -496,13 +515,43 @@ function card(v){
     ${v.title && !TYPES.includes(v.title) ? `<h3 class="vt">${esc(v.title)}</h3>` : ''}
     ${placeOf(v) ? `<div class="place">${esc(placeOf(v))}</div>` : ''}
     ${(v.metrics||[]).length ? `<div class="chips">${v.metrics.map(m => `<span class="chip${outOfRange(m)?' out':''}">${esc(m.name)} <b>${esc(m.value)}</b> ${esc(m.unit||'')}</span>`).join('')}</div>` : ''}
-    ${body}${fileBits(v)}${reportBlock(v)}</div>`;
+    ${body}${fileBits(v)}${reportBlock(v)}${gcalBtn(v)}</div>`;
 }
 function bindThumbs(root){ root.querySelectorAll('.thumbs button').forEach(b => b.onclick = () => openViewer(b.dataset.v, b.dataset.f)); }
 
+function progHTML(p, vs){
+  const g = p && p.progress; if (!g || !g.total) return '';
+  const tv = (vs || []).filter(v => typesOf(v).includes('治療'));
+  const steps = [];
+  for (let n = 1; n <= g.total; n++) {
+    const s = (g.steps || []).find(x => x.n === n) || { n };
+    const v = tv.find(x => new RegExp('第\\s*' + n + '\\s*次').test(x.title || ''));
+    let st = s.state || 'plan', date = s.date || '';
+    if (v) { const k = status(v); st = k === 'today' ? 'now' : k === 'upcoming' ? 'sched' : 'done'; date = (v.date || '').slice(5).replace('-', '/'); }
+    steps.push({ n, st, date, note: s.note || '' });
+  }
+  const done = steps.filter(s => s.st === 'done').length, now = steps.find(s => s.st === 'now');
+  const cur = now ? now.n : Math.min(done + 1, g.total);
+  const head = now ? `第 ${now.n} 次進行中` : done >= g.total ? '全部完成' : `已完成 ${done} 次`;
+  const pct = Math.round(((done + (now ? .5 : 0)) / g.total) * 100);
+  const ico = s => s.st === 'done' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' : s.n;
+  const lab = s => s.st === 'done' ? '完成' : s.st === 'now' ? '進行中' : s.st === 'sched' ? '已排定' : '待排';
+  const nextS = steps.find(s => s.st === 'sched' || s.st === 'plan');
+  return `<div class="card prog">
+  <div class="pg-top"><div><div class="pg-name">${esc(g.title || '療程')}</div><div class="pg-sub">${esc(g.every || '')}</div></div>
+  <div class="pg-big"><b>${now ? now.n : done}</b><span>/ ${g.total} 次</span></div></div>
+  <div class="pg-bar"><i style="width:${pct}%"></i></div>
+  <div class="pg-head">${esc(head)}${nextS ? `<span>・下一次：第 ${nextS.n} 次 ${esc(nextS.date || '待排')}</span>` : ''}</div>
+  <ol class="pg-steps" style="--n:${g.total}">
+  ${steps.map(s => `<li class="st-${s.st}${s.n === cur ? ' cur' : ''}">${s.note ? `<span class="pg-flag">${esc(s.note)}</span>` : ''}<span class="dot">${ico(s)}</span><span class="pg-lab">${lab(s)}</span><span class="pg-date">${esc(s.date || '')}</span></li>`).join('')}
+  </ol>
+  ${g.after ? `<div class="pg-after"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>${esc(g.after)}</div>` : ''}
+  </div>`;
+}
 const isTreat = v => typesOf(v).includes('治療');
 function renderTreat(){
   const p = data.treatmentPlan;
+  $('treatProg').innerHTML = progHTML(p, data.visits);
   $('treatPlan').innerHTML = p?.text ? `<details class="card total treat" open><summary><h3>治療計畫</h3><span class="muted">AI解析，以醫師說明為準${p.updated ? '・更新於 ' + esc(p.updated) : ''}</span></summary><div class="md">${md(p.text)}</div></details>` : '';
   const t = (data.visits||[]).filter(isTreat);
   const up = t.filter(v => ['upcoming','today'].includes(status(v))).sort((a,b) => when(a).localeCompare(when(b)));
@@ -568,6 +617,17 @@ const evLabel = v => (v.title && !TYPES.includes(v.title) ? v.title.replace(/（
 function onDay(v, day){ if (!v.date) return false; if (v.date === day) return true; return !!(multiDay(v) && v.date < day && day <= v.endDate); }
 const dayItems = day => (data.visits||[]).filter(v => onDay(v, day)).sort((a,b) => (a.time||'99').localeCompare(b.time||'99'));
 function endTimeOf(v){ if (v.endTime && v.endTime > v.time) return v.endTime; const [h, m] = v.time.split(':').map(Number); return h >= 23 ? '23:59' : String(h + 1).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+const compact = d => d.replace(/-/g, '');
+function evTimes(v){
+  if (v.time && !multiDay(v)) { const e = endTimeOf(v); return { start: compact(v.date) + 'T' + v.time.replace(':', '') + '00', end: compact(v.date) + 'T' + e.replace(':', '') + '00', allDay: false }; }
+  const last = multiDay(v) ? v.endDate : v.date, [y, mo, d] = last.split('-').map(Number);
+  return { start: compact(v.date), end: ymd(new Date(y, mo - 1, d + 1)).replace(/-/g, ''), allDay: true };
+}
+const evTitle = v => `Amy｜${(v.title && !TYPES.includes(v.title)) ? v.title : typesOf(v).join('＋')}`;
+function evDetails(v){ const parts = []; if (v.no) parts.push(`看診號碼：${v.no} 號`); if ((v.day || '').trim()) parts.push('當天注意事項：\n' + v.day.trim().replace(/\*\*/g, '')); const t = parts.join('\n\n'); return t.length > 1200 ? t.slice(0, 1200) + '…' : t; }
+function gcalUrl(v){ const t = evTimes(v); const q = new URLSearchParams({ action: 'TEMPLATE', text: evTitle(v), dates: t.start + '/' + t.end, details: evDetails(v), location: placeOf(v) }); if (!t.allDay) q.set('ctz', 'Asia/Taipei'); return 'https://calendar.google.com/calendar/render?' + q.toString(); }
+const GCAL_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
+const gcalBtn = v => v.date && ['upcoming','today'].includes(status(v)) ? `<a class="gcalbtn" href="${esc(gcalUrl(v))}" target="_blank" rel="noopener">${GCAL_ICO}加入 Google 行事曆</a>` : '';
 const timeRange = v => v.time ? (v.endTime && v.endTime > v.time ? `${v.time}–${v.endTime}` : v.time) : '';
 function renderCal(){ $('calM').setAttribute('aria-pressed', calMode === 'month'); $('calW').setAttribute('aria-pressed', calMode === 'week'); calMode === 'month' ? renderMonth() : renderWeek(); }
 function renderMonth(){
@@ -591,7 +651,8 @@ function renderDayList(){
   $('calDay').innerHTML = `<h3 style="font-size:17px;margin:14px 0 8px">${mm}/${dd}（${dw}）</h3>` + (items.length ? `<div class="dlist">${items.map(v => `<div class="card" data-open="${esc(v.id)}" role="button" tabindex="0">
       <div class="row"><span class="date">${esc(timeRange(v) || '全天／時間未定')}</span>${v.no ? `<span class="muted">${esc(v.no)} 號</span>` : ''}<span class="sp"></span>${badge(v)}</div>
       <div class="tags">${typesOf(v).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
-      ${v.title ? `<div style="font-weight:700;margin-top:2px">${esc(v.title)}</div>` : ''}<div class="muted">${esc(placeOf(v))}</div></div>`).join('')}</div>` : '<p class="muted">這天沒有行程。</p>');
+      ${v.title ? `<div style="font-weight:700;margin-top:2px">${esc(v.title)}</div>` : ''}<div class="muted">${esc(placeOf(v))}</div>${gcalBtn(v)}</div>`).join('')}</div>` : '<p class="muted">這天沒有行程。</p>');
+  $('calDay').querySelectorAll('.gcalbtn').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
   bindOpen($('calDay'));
 }
 function goTo(id){
