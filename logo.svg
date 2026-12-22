@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<g transform="translate(9 -6) scale(.85)">  <!-- ears -->
+  <path d="M22 38c-6 10-8 30 2 40 8 8 16 2 17-8 2-12-2-26-6-32-4-5-10-5-13 0z" fill="#b5764a"/>
+  <path d="M98 38c6 10 8 30-2 40-8 8-16 2-17-8-2-12 2-26 6-32 4-5 10-5 13 0z" fill="#b5764a"/>
+  <!-- head -->
+  <ellipse cx="60" cy="62" rx="36" ry="34" fill="#f2c79a"/>
+  <!-- patch -->
+  <path d="M70 34c10 2 20 10 22 22-8 2-16-2-20-8-3-5-4-10-2-14z" fill="#e2a36c"/>
+  <!-- muzzle -->
+  <ellipse cx="60" cy="78" rx="18" ry="13" fill="#fff4e6"/>
+  <!-- eyes -->
+  <circle cx="45" cy="60" r="5.5" fill="#2b2420"/><circle cx="75" cy="60" r="5.5" fill="#2b2420"/>
+  <circle cx="46.8" cy="58" r="1.8" fill="#fff"/><circle cx="76.8" cy="58" r="1.8" fill="#fff"/>
+  <!-- blush -->
+  <ellipse cx="36" cy="72" rx="5" ry="3" fill="#f39a8f" opacity=".7"/><ellipse cx="84" cy="72" rx="5" ry="3" fill="#f39a8f" opacity=".7"/>
+  <!-- nose & mouth -->
+  <ellipse cx="60" cy="72" rx="5.5" ry="4" fill="#2b2420"/>
+  <path d="M60 76v4M60 80c-2 3-6 3-8 0M60 80c2 3 6 3 8 0" stroke="#2b2420" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- tongue -->
+  <path d="M56 83c0 5 8 5 8 0z" fill="#f07a7a"/>
+</g>
+<g transform="translate(72 96) rotate(-38)">
+  <rect x="-3" y="-30" width="6" height="7" rx="3" fill="#f6a5a5"/>
+  <path d="M-6 -24h12l2 5h-16z" fill="#7fc4e8"/>
+  <rect x="-10" y="-19" width="20" height="34" rx="6" fill="#ffffff" stroke="#9fd3ee" stroke-width="2"/>
+  <rect x="-8" y="-3" width="16" height="16" rx="4" fill="#fff1c9"/>
+  <path d="M5 -11h5M5 -5h5M5 1h5" stroke="#9fd3ee" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<ellipse cx="60" cy="102" rx="8.5" ry="7" fill="#f2c79a" stroke="#e2a36c" stroke-width="1.2"/>
+<ellipse cx="86" cy="96" rx="8.5" ry="7" fill="#f2c79a" stroke="#e2a36c" stroke-width="1.2"/>
+<path d="M57 101v3M60 100.5v3.5M63 101v3M83 95v3M86 94.5v3.5M89 95v3" stroke="#c98a5a" stroke-width="1.3" stroke-linecap="round"/>
+</svg>
