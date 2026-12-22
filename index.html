@@ -458,7 +458,7 @@ const hasRecord = v => !!((v.notes || '').replace(/###? .*\n?/g, '').trim() || (
 function status(v){ const n = daysTo(v.date); if (n != null && n <= 0 && typesOf(v).includes('治療') && v.endDate && daysTo(v.endDate) >= 0) return 'today'; if (n > 0) return 'upcoming'; if (n === 0 && !hasRecord(v)) return 'today'; return hasRecord(v) ? 'done' : 'todo'; }
 function badge(v){ const st = status(v), n = daysTo(v.date);
   if (st === 'today') return n < 0 ? '<span class="badge today">進行中</span>' : '<span class="badge today">今天</span>';
-  if (st === 'upcoming') return n === 1 ? '<span class="badge">明天</span>' : `<span class="badge">${n} 天後</span>`;
+  if (st === 'upcoming') { const c = n != null && n <= 3 ? 'badge today' : 'badge'; return n === 1 ? `<span class="${c}">明天</span>` : `<span class="${c}">${n} 天後</span>`; }
   if (st === 'todo') return '<span class="badge todo">紀錄整理中</span>'; return ''; }
 const multiDay = v => !!(v.endDate && v.endDate > (v.date || '') && (typesOf(v).includes('住院') || typesOf(v).includes('治療')));
 const dateText = v => when(v) + (multiDay(v) ? ` ～ ${v.endDate.slice(5)}${typesOf(v).includes('住院') ? ' 出院' : ''}` : '');
