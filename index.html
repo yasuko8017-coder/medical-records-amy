@@ -104,7 +104,7 @@ main.wrap{padding-bottom:90px}
 .rpt{margin-top:10px;padding:10px 12px;border:1px solid #ddd3f2;background:#faf8fe;border-radius:10px}.rpt.mini{padding:6px 12px}.rpt .kind{margin-right:6px}
 .linkish{background:none;border:0;color:var(--main);font-weight:700;padding:4px 0;min-height:36px;text-decoration:underline;cursor:pointer}
 .treat{background:#eef7f3;border-color:#cfe6da}.treat summary h3{color:#1f7a55}
-.next.md strong,.treat .md strong{color:#c0392b}
+
 .pending{background:#fdecea;border:2px solid #e0897f;border-radius:14px;padding:12px 16px;margin-bottom:12px}.pending h3{color:#b3261e;font-size:18px;margin:0 0 6px}.pending .md{color:#7a1c14}.pending .md strong{color:#b3261e}
 .md.exam{margin-top:6px;color:var(--mute,#6b717c);font-size:14px;line-height:1.55}.md.exam h4{font-size:14px;margin:4px 0 2px;color:var(--mute,#6b717c)}.md.exam strong{color:inherit}
 #sumBtn{background:#f3effc;color:#5b3fa3;border:1px solid #cbbdf0;font-weight:700;border-radius:999px;padding:0 14px;margin-left:10px;min-height:36px;font-size:15px}
@@ -212,7 +212,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 .pending{padding:10px 14px!important}.pending h3{font-size:15px!important;margin:0 0 4px!important}.pending .md{font-size:13.5px!important;line-height:1.55}.pending .md li{margin:1px 0}.pending .md h4{font-size:14px!important}
 #sumBtn{margin-left:auto!important;display:inline-flex;align-items:center;background:#5b3fa3!important;color:#fff!important;border:0!important;box-shadow:0 2px 8px rgb(91 63 163/.3);font-size:13.5px!important;min-height:34px!important;padding:0 14px!important}#sumBtn:active{background:#47308a!important}
 .treat summary h3{font-size:16px!important}.treat summary .muted{font-size:12px!important}.treat .md{font-size:14.5px;line-height:1.65}.treat .md h4{font-size:15px!important;margin-top:12px}.treat .md li{margin:2px 0}
-.next.md li b,.next.md p b,.treat .md li b,.treat .md p b{color:#c0392b}
+.md b.warn{color:#c0392b!important}
 </style>
 </head>
 <body>
@@ -459,6 +459,7 @@ $('forget').onclick = async () => {
 /* ---------- tiny Markdown (escape first, then format) ---------- */
 function md(src){
   const inline = t => t
+    .replace(/!!(.+?)!!/g, '<b class="warn">$1</b>')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/(^|[^*\w])\*(?![\s*])(.+?)\*(?!\*)/g, '$1<i>$2</i>')
     .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -639,7 +640,7 @@ function evTimes(v){
   return { start: compact(v.date), end: ymd(new Date(y, mo - 1, d + 1)).replace(/-/g, ''), allDay: true };
 }
 const evTitle = v => `Amy｜${(v.title && !TYPES.includes(v.title)) ? v.title : typesOf(v).join('＋')}`;
-function evDetails(v){ const parts = []; if (v.no) parts.push(`看診號碼：${v.no} 號`); if ((v.day || '').trim()) parts.push('當天注意事項：\n' + v.day.trim().replace(/\*\*/g, '')); const t = parts.join('\n\n'); return t.length > 1200 ? t.slice(0, 1200) + '…' : t; }
+function evDetails(v){ const parts = []; if (v.no) parts.push(`看診號碼：${v.no} 號`); if ((v.day || '').trim()) parts.push('當天注意事項：\n' + v.day.trim().replace(/\*\*|!!/g, '')); const t = parts.join('\n\n'); return t.length > 1200 ? t.slice(0, 1200) + '…' : t; }
 function gcalUrl(v){ const t = evTimes(v); const q = new URLSearchParams({ action: 'TEMPLATE', text: evTitle(v), dates: t.start + '/' + t.end, details: evDetails(v), location: placeOf(v) }); if (!t.allDay) q.set('ctz', 'Asia/Taipei'); return 'https://calendar.google.com/calendar/render?' + q.toString(); }
 const GCAL_ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-right:6px"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
 const gcalBtn = v => v.date && ['upcoming','today'].includes(status(v)) ? `<a class="gcalbtn" href="${esc(gcalUrl(v))}" target="_blank" rel="noopener">${GCAL_ICO}加入 Google 行事曆</a>` : '';
