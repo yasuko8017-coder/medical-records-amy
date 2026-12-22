@@ -210,6 +210,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 @media (prefers-reduced-motion:reduce){.spin{animation:spin 1.6s linear infinite!important}}
 #offBar{display:flex;gap:6px;align-items:flex-start;margin:8px 12px 0;padding:7px 10px;border-radius:10px;background:#fff6d6;border:1px solid #f0dc94;color:#7a5a00;font-size:12.5px;line-height:1.45;font-weight:600}#offBar[hidden]{display:none}
 .pending{padding:10px 14px!important}.pending h3{font-size:15px!important;margin:0 0 4px!important}.pending .md{font-size:13.5px!important;line-height:1.55}.pending .md li{margin:1px 0}.pending .md h4{font-size:14px!important}
+#sumBtn{margin-left:auto!important;display:inline-flex;align-items:center;background:#5b3fa3!important;color:#fff!important;border:0!important;box-shadow:0 2px 8px rgb(91 63 163/.3);font-size:13.5px!important;min-height:34px!important;padding:0 14px!important}#sumBtn:active{background:#47308a!important}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
   <section id="v-past" hidden><div class="sect"><h2>看診歷程</h2></div><div id="pastList"></div></section>
-  <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2><button id="sumBtn">報告總結</button></div><div id="repPending"></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
+  <section id="v-reports" hidden><div class="sect"><h2>病理分析</h2><button id="sumBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>報告總結</button></div><div id="repPending"></div><div id="repTotal"></div><div class="chipbar" id="repFilter" role="group" aria-label="報告分類"></div><div id="repList"></div></section>
   <section id="v-treat" hidden><div class="sect"><h2>治療實施</h2></div><div id="treatProg"></div><div id="treatPlan"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">接下來的治療</h3><div id="treatUp"></div>
     <h3 style="font-size:18px;margin:18px 0 8px">做過的治療</h3><div id="treatPast"></div></section>
