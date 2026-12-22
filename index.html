@@ -208,6 +208,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 .ldbox{background:#fff;border-radius:18px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700;color:#1d6b45;box-shadow:0 10px 30px rgb(0 0 0/.18);min-width:140px}
 .spin{width:36px;height:36px;border-radius:50%;border:4px solid #e2efe7;border-top-color:#2e8b57;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:spin 1.6s linear infinite!important}}
+#offBar{display:flex;gap:6px;align-items:flex-start;margin:8px 12px 0;padding:7px 10px;border-radius:10px;background:#fff6d6;border:1px solid #f0dc94;color:#7a5a00;font-size:12.5px;line-height:1.45;font-weight:600}#offBar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -236,7 +237,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
   </div></div>
   <div id="upd"></div>
 
-</div></header>
+</div><div id="offBar" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>離線閱讀中：顯示的是手機裡存的資料。要看最新資料，請按右上角「更新」。</span></div></header>
 <main class="wrap">
   <div id="msg" class="muted" role="status"></div>
   <section id="v-list"></section>
@@ -378,7 +379,7 @@ $('offBtn').onclick = async () => {
     const k = await get('offkey'), pk = await get('pkg');
     if (!k?.key || !pk || k.id !== keyId(pk)) throw 0;
     data = await openData(pk, k.key); memKey = { id: k.id, key: k.key }; mode = 'offline'; checkedAt = await get('checkedAt').catch(() => null);
-    $('pwMsg').textContent = ''; showApp(); $('msg').textContent = '離線閱讀中：顯示的是手機裡存的資料。要看最新資料請按「更新」。';
+    $('pwMsg').textContent = ''; showApp();
   } catch { $('pwMsg').textContent = '手機裡的資料打不開，請用密碼「同步更新」。'; refreshLockUI(); }
 };
 function lock(msg){
@@ -480,7 +481,7 @@ function outOfRange(m){
   const r = String(m.ref||'').match(/(-?[\d.]+)\s*[-~～–]\s*(-?[\d.]+)/), v = parseFloat(String(m.value).replace(/[^\d.\-]/g,''));
   return r && !isNaN(v) && (v < +r[1] || v > +r[2]);
 }
-function showApp(){ document.body.classList.remove('locked'); $('lock').hidden = true; $('app').hidden = false; $('fab').hidden = false; get('keep').then(k => $('keep').value = String(k ?? 2)); render(); }
+function showApp(){ document.body.classList.remove('locked'); $('offBar').hidden = mode !== 'offline'; $('lock').hidden = true; $('app').hidden = false; $('fab').hidden = false; get('keep').then(k => $('keep').value = String(k ?? 2)); render(); }
 const typesOf = v => (v.types && v.types.length) ? v.types : ['門診'];
 const TYPES = ['門診','抽血','檢查','治療','門診手術','住院','急診'];
 const when = v => [v.date, v.time ? (v.endTime && v.endTime > v.time ? `${v.time}–${v.endTime}` : v.time) : ''].filter(Boolean).join(' ');
