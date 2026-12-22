@@ -204,6 +204,10 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 .pg-after{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:8px 10px;border-radius:10px;background:#f4f9f5;color:#1d6b45;font-size:14px;font-weight:700}
 .gcalbtn{display:inline-flex;align-items:center;margin-top:10px;padding:6px 12px;border-radius:999px;background:#eaf2fd;color:#2b5ea8;font-size:13px;font-weight:700;text-decoration:none}
 #fab{display:none!important} /* 問答暫停：移除這行即可恢復 */
+#loading{position:fixed;inset:0;z-index:20;background:rgb(20 40 30/.35);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:grid;place-items:center}#loading[hidden]{display:none}
+.ldbox{background:#fff;border-radius:18px;padding:22px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700;color:#1d6b45;box-shadow:0 10px 30px rgb(0 0 0/.18);min-width:140px}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid #e2efe7;border-top-color:#2e8b57;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:spin 1.6s linear infinite!important}}
 </style>
 </head>
 <body>
@@ -270,6 +274,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 <nav class="tabbar" role="tablist"><button role="tab" data-v="list" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>接下來</span></button><button role="tab" data-v="past"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/></svg><span>看診歷程</span></button><button role="tab" data-v="reports"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>病理分析</span></button><button role="tab" data-v="treat"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2l4 4M17 7l3-3M14.5 4.5l5 5L9 20H4v-5z"/><path d="M7.5 11.5l2 2M10.5 8.5l2 2"/></svg><span>治療實施</span></button><button role="tab" data-v="tools"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M8 3v3M16 3v3"/></svg><span>人工血管</span></button></nav>
 <button id="fab" aria-haspopup="dialog" aria-controls="drawer" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round"/></svg>問問題</button>
 <div id="scrim" hidden></div>
+<div id="loading" hidden role="status" aria-live="polite"><div class="ldbox"><span class="spin"></span><span id="loadTxt">更新中</span></div></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
   <div class="dhead"><h2 id="dTitle">問問題</h2><button id="dClose" aria-label="關閉">✕</button></div>
   <div class="dbody">
@@ -372,7 +377,7 @@ $('offBtn').onclick = async () => {
   try {
     const k = await get('offkey'), pk = await get('pkg');
     if (!k?.key || !pk || k.id !== keyId(pk)) throw 0;
-    data = await openData(pk, k.key); memKey = { id: k.id, key: k.key }; mode = 'offline';
+    data = await openData(pk, k.key); memKey = { id: k.id, key: k.key }; mode = 'offline'; checkedAt = await get('checkedAt').catch(() => null);
     $('pwMsg').textContent = ''; showApp(); $('msg').textContent = '離線閱讀中：顯示的是手機裡存的資料。要看最新資料請按「更新」。';
   } catch { $('pwMsg').textContent = '手機裡的資料打不開，請用密碼「同步更新」。'; refreshLockUI(); }
 };
@@ -393,25 +398,29 @@ $('pwForm').onsubmit = async e => {
   e.preventDefault();
   if (!pending) pending = await get('pkg').catch(() => null);
   if (!pending) { try { pending = await fetchPkg(); } catch (err) { $('pwMsg').textContent = navigator.onLine ? err.message : '第一次使用需要網路。'; return; } }
-  $('pwMsg').textContent = '解開中…';
+  $('pwMsg').textContent = ''; loading(true, '同步中');
   try {
     const key = await deriveKey($('pw').value, pending);
     data = await openData(pending, key);
     memKey = { id: keyId(pending), key }; rememberSource(); mode = 'sync';
     await put('pkg', pending); await put('offkey', { id: keyId(pending), key }); await put('pkgAt', Date.now());
-    $('pw').value = ''; pending = null; showApp();
+    await markChecked(); $('pw').value = ''; pending = null; loading(false); showApp();
     if (navigator.onLine) update(true);
-  } catch { $('pwMsg').textContent = '密碼不對，請再試一次。'; }
+  } catch { loading(false); $('pwMsg').textContent = '密碼不對，請再試一次。'; }
 };
 async function update(quiet){
   if (!navigator.onLine) { $('msg').textContent = '目前沒有網路，等有網路再按「更新」。'; return; }
-  if (!quiet) $('msg').textContent = '更新中…';
+  if (!quiet) loading(true);
   try {
     const pkg = await fetchPkg();
-    if (await openWith(pkg)) { rememberSource(); render(); $('msg').textContent = ''; syncImages(); }
+    if (await openWith(pkg)) { await markChecked(); rememberSource(); render(); $('msg').textContent = ''; syncImages(); }
     else { pending = pkg; lock('密碼已更換，請輸入新的密碼。'); }
   } catch (e) { if (!quiet) $('msg').textContent = '更新失敗：' + e.message; }
+  finally { if (!quiet) loading(false); }
 }
+let checkedAt = null;
+async function markChecked(){ checkedAt = Date.now(); try { await put('checkedAt', checkedAt); } catch {} }
+function loading(on, text){ $('loading').hidden = !on; $('loadTxt').textContent = text || '更新中'; }
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenAt = Date.now();
@@ -686,8 +695,7 @@ $('calPrev').onclick = () => { calRef = calMode === 'month' ? new Date(calRef.ge
 $('calNext').onclick = () => { calRef = calMode === 'month' ? new Date(calRef.getFullYear(), calRef.getMonth() + 1, 1) : addDays(calRef, 7); renderCal(); };
 $('calToday').onclick = () => { calRef = new Date(); calSel = today(); renderCal(); };
 function render(){
-  const d = new Date(data.updated);
-  $('upd').textContent = '最後更新：' + twTime(d);
+  $('upd').textContent = '最後更新：' + twTime(checkedAt || data.updated);
   renderList(); renderReports(); renderTreat(); renderCal(); renderTools();
 }
 function briefOf(v){
