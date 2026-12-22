@@ -220,33 +220,14 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 .lockhero .logo{width:96px!important;height:96px!important;border-radius:28px!important;background:#fff!important;box-shadow:0 6px 18px rgb(0 0 0/.15)}.lockhero .logo svg{width:84px;height:84px}
 .hicons{gap:0!important}.ibtn{width:44px!important}
 .hlogo{background:transparent!important;box-shadow:none!important;width:36px!important;height:36px!important}.hlogo svg{width:36px!important;height:36px!important}.lockhero .logo{background:rgb(255 255 255/.14)!important;box-shadow:none!important}.lockhero .logo svg{width:80px;height:80px}
+.hlogo{background:#fff!important;border-radius:50%!important;width:38px!important;height:38px!important;box-shadow:0 1px 4px rgb(0 0 0/.18)!important;overflow:hidden}.hlogo img{width:34px;height:34px;display:block}.lockhero .logo{background:#fff!important;box-shadow:0 6px 18px rgb(0 0 0/.15)!important;width:108px!important;height:108px!important}.lockhero .logo img{width:96px;height:96px;display:block}
 </style>
 </head>
 <body>
 <div id="off" hidden>目前沒有網路，顯示的是上次更新的資料</div>
 
 <section id="lock" class="lock" hidden>
-  <div class="lockhero"><div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
-<g transform="rotate(-8 56 54)">
- <path d="M27 37c-11-2-17 12-15 26 1 8 9 9 12 2"/>
- <path d="M85 37c11-2 17 12 15 26-1 8-9 9-12 2"/>
- <path d="M22 58c0-20 15-34 34-34s34 14 34 34c0 15-15 26-34 26S22 73 22 58z"/>
- <circle cx="42" cy="58" r="4.2" fill="#fff" stroke="none"/><circle cx="70" cy="58" r="4.2" fill="#fff" stroke="none"/>
- <path d="M52.8 66.2c0-1.8 6.4-1.8 6.4 0 0 1.8-1.9 3-3.2 3s-3.2-1.2-3.2-3z" fill="#fff"/>
- <path d="M56 69.4v1.4M56 70.8c-1.4 2.4-4.4 2.4-5.4.2M56 70.8c1.4 2.4 4.4 2.4 5.4.2" stroke-width="3"/>
-</g>
-<path d="M36 86c-6 6-8 14-6 22h50c2-6 2-12-1-17"/>
-<g transform="translate(86 82) rotate(12)">
- <path d="M-3 -27v-2a3 3 0 0 1 6 0v2"/>
- <path d="M-6.5 -22h13l2 4h-17z"/>
- <rect x="-10" y="-18" width="20" height="34" rx="7"/>
- <path d="M-4 -9h8M-4 -3h8"/>
-</g>
-<path d="M58 92c6 0 12-2 18-6"/>
-<path d="M66 104c6 0 12-3 16-8"/>
-<path d="M16 22c0-3 4-4 5-1 1-3 5-2 5 1 0 3-5 6-5 6s-5-3-5-6z" fill="#fff" stroke-width="1.5"/>
-</svg>
-</div><h1>Amy 醫療紀錄</h1><p>媽媽的看診、檢查與治療紀錄</p></div>
+  <div class="lockhero"><div class="logo"><img src="logo.png" alt=""></div><h1>Amy 醫療紀錄</h1><p>媽媽的看診、檢查與治療紀錄</p></div>
   <div class="lockbody">
   <div id="offBox" hidden>
     <button class="bigbtn" id="offBtn" type="button"><span class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="bt"><b>離線閱讀</b><span>打開手機裡已存的資料，不用密碼</span><small id="offInfo"></small></span></button>
@@ -261,27 +242,7 @@ nav.tabbar button{font-size:11px!important;color:#98a19c!important}nav.tabbar bu
 
 <div id="app" hidden>
 <header><div class="wrap">
-  <div class="row hrow"><h1 id="homeT" role="button" tabindex="0" style="cursor:pointer"><span class="hlogo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-<g transform="rotate(-8 56 54)">
- <path d="M27 37c-11-2-17 12-15 26 1 8 9 9 12 2"/>
- <path d="M85 37c11-2 17 12 15 26-1 8-9 9-12 2"/>
- <path d="M22 58c0-20 15-34 34-34s34 14 34 34c0 15-15 26-34 26S22 73 22 58z"/>
- <circle cx="42" cy="58" r="4.2" fill="#fff" stroke="none"/><circle cx="70" cy="58" r="4.2" fill="#fff" stroke="none"/>
- <path d="M52.8 66.2c0-1.8 6.4-1.8 6.4 0 0 1.8-1.9 3-3.2 3s-3.2-1.2-3.2-3z" fill="#fff"/>
- <path d="M56 69.4v1.4M56 70.8c-1.4 2.4-4.4 2.4-5.4.2M56 70.8c1.4 2.4 4.4 2.4 5.4.2" stroke-width="4.2"/>
-</g>
-<path d="M36 86c-6 6-8 14-6 22h50c2-6 2-12-1-17"/>
-<g transform="translate(86 82) rotate(12)">
- <path d="M-3 -27v-2a3 3 0 0 1 6 0v2"/>
- <path d="M-6.5 -22h13l2 4h-17z"/>
- <rect x="-10" y="-18" width="20" height="34" rx="7"/>
- <path d="M-4 -9h8M-4 -3h8"/>
-</g>
-<path d="M58 92c6 0 12-2 18-6"/>
-<path d="M66 104c6 0 12-3 16-8"/>
-<path d="M16 22c0-3 4-4 5-1 1-3 5-2 5 1 0 3-5 6-5 6s-5-3-5-6z" fill="#fff" stroke-width="1.5"/>
-</svg>
-</span>Amy 醫療紀錄</h1><span class="sp"></span><div class="hicons">
+  <div class="row hrow"><h1 id="homeT" role="button" tabindex="0" style="cursor:pointer"><span class="hlogo"><img src="logo.png" alt=""></span>Amy 醫療紀錄</h1><span class="sp"></span><div class="hicons">
     <button class="ibtn" id="hCal" aria-label="行事曆" title="行事曆"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>行事曆</span></button>
     <button class="ibtn" id="hSet" aria-label="設定" title="設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>設定</span></button>
     <button class="ibtn pri" id="refresh" aria-label="更新" title="更新"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>更新</span></button>

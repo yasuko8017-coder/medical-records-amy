@@ -1,7 +1,7 @@
 // 醫療紀錄 家人版：離線快取
-const SHELL = 'shell-v51';
+const SHELL = 'shell-v52';
 const IMG_CACHE = 'full-images';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
