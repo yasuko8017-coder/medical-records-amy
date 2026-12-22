@@ -408,7 +408,7 @@ async function update(quiet){
   if (!quiet) $('msg').textContent = '更新中…';
   try {
     const pkg = await fetchPkg();
-    if (await openWith(pkg)) { rememberSource(); render(); $('msg').textContent = quiet ? '' : '已是最新資料。'; syncImages(); }
+    if (await openWith(pkg)) { rememberSource(); render(); $('msg').textContent = ''; syncImages(); }
     else { pending = pkg; lock('密碼已更換，請輸入新的密碼。'); }
   } catch (e) { if (!quiet) $('msg').textContent = '更新失敗：' + e.message; }
 }
