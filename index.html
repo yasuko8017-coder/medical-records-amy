@@ -531,7 +531,7 @@ const TYPES = ['門診','抽血','檢查','治療','門診手術','住院','急�
 const when = v => [v.date, v.time ? (v.endTime && v.endTime > v.time ? `${v.time}–${v.endTime}` : v.time) : ''].filter(Boolean).join(' ');
 const sorted = () => [...(data?.visits || [])].sort((a,b) => when(b).localeCompare(when(a)));
 const hasRecord = v => !!((v.notes || '').replace(/###? .*\n?/g, '').trim() || (v.files || []).length || (v.next || '').trim() || (v.metrics || []).length);
-function status(v){ const n = daysTo(v.date); if (n != null && n <= 0 && typesOf(v).includes('治療') && v.endDate && daysTo(v.endDate) >= 0) return 'today'; if (n > 0) return 'upcoming'; if (n === 0 && !hasRecord(v)) return 'today'; return hasRecord(v) ? 'done' : 'todo'; }
+function status(v){ const n = daysTo(v.date); if (v.completed && n != null && n <= 0) return 'done'; if (n != null && n <= 0 && typesOf(v).includes('治療') && v.endDate && daysTo(v.endDate) >= 0) return 'today'; if (n > 0) return 'upcoming'; if (n === 0 && !hasRecord(v)) return 'today'; return hasRecord(v) ? 'done' : 'todo'; }
 function badge(v){ const st = status(v), n = daysTo(v.date);
   if (st === 'today') return n < 0 ? '<span class="badge today">進行中</span>' : '<span class="badge today">今天</span>';
   if (st === 'upcoming') { const c = n != null && n <= 3 ? 'badge today' : 'badge'; return n === 1 ? `<span class="${c}">明天</span>` : `<span class="${c}">${n} 天後</span>`; }
